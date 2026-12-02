@@ -9,19 +9,21 @@ import (
 	"sync"
 	"time"
 
+	"github.com/goeflo/stw-sim/internal/control"
 	"github.com/goeflo/stw-sim/internal/geo"
 	"github.com/goeflo/stw-sim/internal/sim"
 )
 
 // Config configures an Engine.
 type Config struct {
-	DataSource sim.DataSource
-	BBox       geo.BBox
-	Date       string
-	MaxSnap    int
-	StartTime  int           // simulated start time in seconds
-	Speed      float64       // simulated seconds per real second
-	Tick       time.Duration // real-time tick interval
+	DataSource  sim.DataSource
+	BBox        geo.BBox
+	Date        string
+	MaxSnap     int
+	StartTime   int           // simulated start time in seconds
+	Speed       float64       // simulated seconds per real second
+	Tick        time.Duration // real-time tick interval
+	ControlPath string        // optional interlocking model (JSON)
 }
 
 // Engine is a running simulation.
@@ -29,6 +31,7 @@ type Engine struct {
 	cfg   Config
 	trajs []sim.Trajectory
 	load  sim.BuildStats
+	ctl   *control.Control
 
 	mu      sync.RWMutex
 	simTime float64
@@ -51,15 +54,26 @@ func New(cfg Config) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{
+	e := &Engine{
 		cfg:     cfg,
 		trajs:   trajs,
 		load:    st,
 		simTime: float64(cfg.StartTime),
 		speed:   cfg.Speed,
 		subs:    map[int]chan sim.Snapshot{},
-	}, nil
+	}
+	if cfg.ControlPath != "" {
+		m, err := control.LoadModel(cfg.ControlPath)
+		if err != nil {
+			return nil, err
+		}
+		e.ctl = control.New(m)
+	}
+	return e, nil
 }
+
+// Control returns the control layer, or nil if no model was loaded.
+func (e *Engine) Control() *control.Control { return e.ctl }
 
 // Trains returns the number of routed trains.
 func (e *Engine) Trains() int { return len(e.trajs) }

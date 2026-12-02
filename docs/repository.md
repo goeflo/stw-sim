@@ -26,6 +26,7 @@ hier dokumentiert wird.
     ├── zeitmodell.md    # Machbarkeitsnachweis Zeitmodell (Fahrplan)
     ├── persistenz.md    # Persistenz in SQLite
     ├── engine.md        # Engine (dauerhafter Betrieb)
+    ├── steuerung.md     # Steuerungsschicht (Weichen/Signale/Fahrstraßen)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen

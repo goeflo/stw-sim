@@ -45,6 +45,7 @@ func main() {
 		tick    = flag.Duration("tick", 100*time.Millisecond, "real-time tick interval")
 		runFor  = flag.Duration("run", 10*time.Second, "how long to run (real time)")
 		persist = flag.Bool("persist", false, "persist the simulated clock to the database")
+		ctlPath = flag.String("control", "", "optional interlocking model (JSON)")
 		out     = flag.String("out", "data/engine-report.json", "output JSON report")
 		geoj    = flag.String("geojson", "data/engine-snapshot.geojson", "output GeoJSON snapshot")
 	)
@@ -72,13 +73,14 @@ func main() {
 	defer db.Close()
 
 	eng, err := engine.New(engine.Config{
-		DataSource: db,
-		BBox:       box,
-		Date:       *date,
-		MaxSnap:    *maxsnap,
-		StartTime:  fromS,
-		Speed:      *speed,
-		Tick:       *tick,
+		DataSource:  db,
+		BBox:        box,
+		Date:        *date,
+		MaxSnap:     *maxsnap,
+		StartTime:   fromS,
+		Speed:       *speed,
+		Tick:        *tick,
+		ControlPath: *ctlPath,
 	})
 	if err != nil {
 		log.Fatalf("engine: %v", err)
@@ -89,6 +91,9 @@ func main() {
 	fmt.Printf("Quelle:      SQLite %s\n", *dbPath)
 	fmt.Printf("Datum:       %s, Start %s, Faktor %.0fx (Tick %s)\n", *date, sim.FmtHM(fromS), *speed, *tick)
 	fmt.Printf("Geroutete Züge: %d (aktiv am Datum: %d)\n", eng.Trains(), load.TripsActive)
+	if c := eng.Control(); c != nil {
+		fmt.Printf("Steuerung:   %d Bereiche, %d Fahrstraßen\n", len(c.Model().Areas), len(c.Model().Routes))
+	}
 	fmt.Println("läuft ohne Spieler: Züge bewegen sich allein nach Fahrplan ...")
 
 	ctx, cancel := context.WithCancel(context.Background())

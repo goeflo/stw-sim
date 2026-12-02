@@ -505,6 +505,35 @@ func (db *DB) Graph() (*osmrail.Graph, error) {
 	return g, er.Err()
 }
 
+// Element is an OSM railway element (switch, signal, station, ...).
+type Element struct {
+	OSMID int64
+	Kind  string
+	Lat   float64
+	Lon   float64
+	Name  string
+}
+
+// Elements returns all OSM elements.
+func (db *DB) Elements() ([]Element, error) {
+	rows, err := db.Query(`SELECT osm_id,kind,lat,lon,name FROM elements`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Element
+	for rows.Next() {
+		var e Element
+		var name sql.NullString
+		if err := rows.Scan(&e.OSMID, &e.Kind, &e.Lat, &e.Lon, &name); err != nil {
+			return nil, err
+		}
+		e.Name = name.String
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
 // Stops returns all stops.
 func (db *DB) Stops() ([]gtfs.Stop, error) {
 	rows, err := db.Query(`SELECT stop_id,name,lat,lon,parent FROM stops`)

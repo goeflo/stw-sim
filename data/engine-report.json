@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-02T20:51:06Z",
+  "generated_at": "2026-12-02T20:53:38Z",
   "date": "2026-12-02",
   "sim_start": "07:10",
-  "sim_end": "07:22",
+  "sim_end": "07:18",
   "speed_factor": 120,
   "tick_ms": 100,
-  "ticks": 60,
+  "ticks": 40,
   "routed_trains": 310,
-  "peak_active": 7,
+  "peak_active": 8,
   "load": {
     "StopsInBBox": 31,
     "TripsTouching": 1341,
@@ -17,57 +17,64 @@
     "Skipped": 0
   },
   "final_snapshot": {
-    "time": "07:22",
-    "count": 7,
+    "time": "07:18",
+    "count": 8,
     "trains": [
       {
         "trip_id": "14lv6",
         "route": "RB75",
-        "lat": 49.892153,
-        "lon": 8.654316,
-        "kmh": 0
+        "lat": 49.906734,
+        "lon": 8.679323,
+        "kmh": 74.3
       },
       {
         "trip_id": "16ci0",
         "route": "RB68",
-        "lat": 49.872378,
-        "lon": 8.629508,
-        "kmh": 39.3
+        "lat": 49.855374,
+        "lon": 8.636595,
+        "kmh": 95.3
       },
       {
         "trip_id": "1929r",
         "route": "RB81",
-        "lat": 49.850537,
-        "lon": 8.691242,
-        "kmh": 72.1
+        "lat": 49.830012,
+        "lon": 8.730687,
+        "kmh": 61.3
+      },
+      {
+        "trip_id": "2it",
+        "route": "RB66",
+        "lat": 49.872288,
+        "lon": 8.62952,
+        "kmh": 29.5
       },
       {
         "trip_id": "6wuo",
         "route": "RB66",
-        "lat": 49.845067,
-        "lon": 8.638852,
-        "kmh": 71.5
+        "lat": 49.8725,
+        "lon": 8.629636,
+        "kmh": 59
       },
       {
         "trip_id": "ptvo",
         "route": "S6",
-        "lat": 49.913222,
-        "lon": 8.645477,
-        "kmh": 76.8
-      },
-      {
-        "trip_id": "soja",
-        "route": "RB61",
-        "lat": 49.886428,
-        "lon": 8.627125,
-        "kmh": 47.2
+        "lat": 49.917397,
+        "lon": 8.646085,
+        "kmh": 224.4
       },
       {
         "trip_id": "ywml",
         "route": "RB75",
-        "lat": 49.872483,
-        "lon": 8.629493,
-        "kmh": 0
+        "lat": 49.891569,
+        "lon": 8.631239,
+        "kmh": 67.3
+      },
+      {
+        "trip_id": "z8zt",
+        "route": "RB75",
+        "lat": 49.909731,
+        "lon": 8.579318,
+        "kmh": 67.3
       }
     ]
   }

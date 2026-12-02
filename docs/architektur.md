@@ -71,6 +71,9 @@ Signalstellungen, belegte Fahrstraßen).
 - Prüft sie gegen die Stellwerksregeln und lehnt ungültige/unsichere
   Kommandos ab.
 - Trennt klar zwischen **Spieler-Kommandos** und **Engine-Automatik**.
+- Erste Umsetzung: [`internal/control`](../internal/control/control.go)
+  (Weichen, Signale, Fahrstraßen mit Verschluss und Spieler-Übernahme) –
+  Details in [steuerung.md](steuerung.md).
 
 ### 4. Store – Persistenz
 

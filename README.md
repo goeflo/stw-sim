@@ -23,6 +23,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/zeitmodell.md`](docs/zeitmodell.md) | Machbarkeitsnachweis: Züge nach Fahrplan bewegen (Simulationszeit) |
 | [`docs/persistenz.md`](docs/persistenz.md) | Persistenz in SQLite: Schema, Import, Simulation aus der Datenbank |
 | [`docs/engine.md`](docs/engine.md) | Engine: dauerhafter Tick-Loop, Simulationsuhr, Snapshots/Events |
+| [`docs/steuerung.md`](docs/steuerung.md) | Steuerungsschicht: Weichen, Signale, Fahrstraßen (Verschluss, Übernahme) |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
@@ -45,7 +46,8 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── sim/             # PoC: Zeitmodell (Datei-basiert)
 │   ├── dbimport/        # Import OSM + GTFS -> SQLite
 │   ├── simdb/           # Zeitmodell aus der SQLite-Datenbank
-│   └── engine/          # Dauerhafter Betrieb (Tick-Loop, Snapshots)
+│   ├── engine/          # Dauerhafter Betrieb (Tick-Loop, Snapshots)
+│   └── control/         # Steuerungsschicht-Demo (Weichen/Signale/Fahrstraßen)
 ├── internal/
 │   ├── geo/             # Geo-Helfer (Distanz, BBox)
 │   ├── gtfs/            # GTFS-Parser (Dateien lesen)
@@ -53,10 +55,12 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── route/           # Snapping + Leg-Cache (Routing-Helfer)
 │   ├── sim/             # Zeitmodell (DataSource, Trajektorien)
 │   ├── engine/          # Tick-Loop, Snapshots/Subscribe
+│   ├── control/         # Steuerungsschicht (Weichen/Signale/Fahrstraßen)
 │   ├── store/           # SQLite-Persistenz (Schema, Import, Lesen)
 │   └── report/          # JSON/GeoJSON-Ausgabe + Konsolenzusammenfassung
 ├── data/
 │   ├── *-report.json                # Ergebnisse der PoCs
+│   ├── control-model.json           # Steuerungsmodell (Bereiche/Fahrstraßen)
 │   ├── routing-samples.geojson      # Beispiel-Zugläufe
 │   ├── zeitmodell-snapshot.geojson  # Zugpositionen
 │   └── (stw-sim.db – nicht versioniert) # SQLite-Datenbank
@@ -70,6 +74,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
     ├── zeitmodell.md    # Machbarkeitsnachweis Zeitmodell (Fahrplan)
     ├── persistenz.md    # Persistenz in SQLite
     ├── engine.md        # Engine (dauerhafter Betrieb)
+    ├── steuerung.md     # Steuerungsschicht (Weichen/Signale/Fahrstraßen)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
@@ -78,7 +83,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Sechs Machbarkeitsnachweise sind umgesetzt:
+Sieben Machbarkeitsnachweise sind umgesetzt:
 
 1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
    routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
@@ -102,6 +107,10 @@ Sechs Machbarkeitsnachweise sind umgesetzt:
 6. **Engine** ([`cmd/engine`](cmd/engine/main.go), [`internal/engine`](internal/engine/engine.go)):
    **dauerhafter Tick-Loop** aus der DB; Züge laufen ohne Spieler, Snapshots per
    Subscribe, Sim-Uhr persistierbar ([`docs/engine.md`](docs/engine.md)).
+7. **Steuerungsschicht** ([`cmd/control`](cmd/control/main.go),
+   [`internal/control`](internal/control/control.go)): Weichen, Signale,
+   Fahrstraßen als Kommandos mit **Verschluss/Sicherheit** und
+   **Spieler-Übernahme**, inkl. Tests ([`docs/steuerung.md`](docs/steuerung.md)).
 
 ## Mitwirken / Dokumentieren
 

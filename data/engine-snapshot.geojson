@@ -6,12 +6,12 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.654316,
-          49.892153
+          8.679323,
+          49.906734
         ]
       },
       "properties": {
-        "kmh": 0,
+        "kmh": 74.3,
         "route": "RB75",
         "trip_id": "14lv6"
       }
@@ -21,12 +21,12 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.629508,
-          49.872378
+          8.636595,
+          49.855374
         ]
       },
       "properties": {
-        "kmh": 39.3,
+        "kmh": 95.3,
         "route": "RB68",
         "trip_id": "16ci0"
       }
@@ -36,12 +36,12 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.691242,
-          49.850537
+          8.730687,
+          49.830012
         ]
       },
       "properties": {
-        "kmh": 72.1,
+        "kmh": 61.3,
         "route": "RB81",
         "trip_id": "1929r"
       }
@@ -51,12 +51,27 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.638852,
-          49.845067
+          8.62952,
+          49.872288
         ]
       },
       "properties": {
-        "kmh": 71.5,
+        "kmh": 29.5,
+        "route": "RB66",
+        "trip_id": "2it"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.629636,
+          49.8725
+        ]
+      },
+      "properties": {
+        "kmh": 59,
         "route": "RB66",
         "trip_id": "6wuo"
       }
@@ -66,12 +81,12 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.645477,
-          49.913222
+          8.646085,
+          49.917397
         ]
       },
       "properties": {
-        "kmh": 76.8,
+        "kmh": 224.4,
         "route": "S6",
         "trip_id": "ptvo"
       }
@@ -81,14 +96,14 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.627125,
-          49.886428
+          8.631239,
+          49.891569
         ]
       },
       "properties": {
-        "kmh": 47.2,
-        "route": "RB61",
-        "trip_id": "soja"
+        "kmh": 67.3,
+        "route": "RB75",
+        "trip_id": "ywml"
       }
     },
     {
@@ -96,14 +111,14 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          8.629493,
-          49.872483
+          8.579318,
+          49.909731
         ]
       },
       "properties": {
-        "kmh": 0,
+        "kmh": 67.3,
         "route": "RB75",
-        "trip_id": "ywml"
+        "trip_id": "z8zt"
       }
     }
   ]
