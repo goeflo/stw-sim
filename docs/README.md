@@ -1,0 +1,33 @@
+# Dokumentation
+
+Willkommen in der Dokumentation zu **stw-sim** (Thema: StellwerkSim).
+
+## Index
+
+| Dokument | Beschreibung |
+| --- | --- |
+| [stellwerksim.md](stellwerksim.md) | Überblick über StellwerkSim: Zweck, Spielmodi, Stellwerksauswahl, Regionen, Handbuch und Quellen |
+| [repository.md](repository.md) | Aufbau des Repositories, Konventionen zum Dokumentieren und Git-Workflow |
+
+## Wie diese Doku aufgebaut ist
+
+- **Eine Datei pro Thema**, benannt in Kleinbuchstaben (`thema.md`).
+- Jede Datei beginnt mit einer kurzen Einleitung, was sie enthält.
+- Quellen werden am Ende der jeweiligen Datei unter einer Überschrift
+  `## Quellen` mit URL und Abrufdatum aufgeführt.
+- Noch offene Punkte werden mit `TODO:` gekennzeichnet.
+
+## Neue Seite hinzufügen
+
+1. Neue Datei unter `docs/` anlegen (z. B. `docs/mein-thema.md`).
+2. Die Datei hier im **Index** oben verlinken.
+3. Die Datei zusätzlich in der Dokumentations-Tabelle im
+   [Projekt-README](../README.md) eintragen.
+4. Änderung committen und pushen (siehe [repository.md](repository.md)).
+
+## Konventionen im Überblick
+
+- Sprache der Dokumentation: **Deutsch**.
+- Format: **Markdown** (GitHub-flavored).
+- Fakten immer belegen; Unsicheres klar als solches kennzeichnen.
+- Keine Inhalte aus geschützten/login-pflichtigen Bereichen übernehmen.
