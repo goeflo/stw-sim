@@ -1,0 +1,471 @@
+{
+  "generated_at": "2026-12-02T20:48:26Z",
+  "date": "2026-12-02",
+  "from": "00:00",
+  "to": "24:00",
+  "bbox": "49.78,8.55,49.96,8.80",
+  "load": {
+    "stops_in_bbox": 31,
+    "trips_touching_bbox": 1341,
+    "trips_active_on_date": 350,
+    "routed": 310,
+    "no_area_segment": 40,
+    "skipped_no_route": 0
+  },
+  "active": {
+    "bins": [
+      {
+        "time": "00:00",
+        "count": 0
+      },
+      {
+        "time": "00:15",
+        "count": 0
+      },
+      {
+        "time": "00:30",
+        "count": 1
+      },
+      {
+        "time": "00:45",
+        "count": 1
+      },
+      {
+        "time": "01:00",
+        "count": 0
+      },
+      {
+        "time": "01:15",
+        "count": 0
+      },
+      {
+        "time": "01:30",
+        "count": 0
+      },
+      {
+        "time": "01:45",
+        "count": 0
+      },
+      {
+        "time": "02:00",
+        "count": 0
+      },
+      {
+        "time": "02:15",
+        "count": 0
+      },
+      {
+        "time": "02:30",
+        "count": 0
+      },
+      {
+        "time": "02:45",
+        "count": 0
+      },
+      {
+        "time": "03:00",
+        "count": 0
+      },
+      {
+        "time": "03:15",
+        "count": 0
+      },
+      {
+        "time": "03:30",
+        "count": 0
+      },
+      {
+        "time": "03:45",
+        "count": 0
+      },
+      {
+        "time": "04:00",
+        "count": 0
+      },
+      {
+        "time": "04:15",
+        "count": 0
+      },
+      {
+        "time": "04:30",
+        "count": 0
+      },
+      {
+        "time": "04:45",
+        "count": 1
+      },
+      {
+        "time": "05:00",
+        "count": 1
+      },
+      {
+        "time": "05:15",
+        "count": 4
+      },
+      {
+        "time": "05:30",
+        "count": 4
+      },
+      {
+        "time": "05:45",
+        "count": 5
+      },
+      {
+        "time": "06:00",
+        "count": 3
+      },
+      {
+        "time": "06:15",
+        "count": 5
+      },
+      {
+        "time": "06:30",
+        "count": 3
+      },
+      {
+        "time": "06:45",
+        "count": 6
+      },
+      {
+        "time": "07:00",
+        "count": 4
+      },
+      {
+        "time": "07:15",
+        "count": 7
+      },
+      {
+        "time": "07:30",
+        "count": 4
+      },
+      {
+        "time": "07:45",
+        "count": 7
+      },
+      {
+        "time": "08:00",
+        "count": 3
+      },
+      {
+        "time": "08:15",
+        "count": 6
+      },
+      {
+        "time": "08:30",
+        "count": 2
+      },
+      {
+        "time": "08:45",
+        "count": 5
+      },
+      {
+        "time": "09:00",
+        "count": 2
+      },
+      {
+        "time": "09:15",
+        "count": 6
+      },
+      {
+        "time": "09:30",
+        "count": 3
+      },
+      {
+        "time": "09:45",
+        "count": 4
+      },
+      {
+        "time": "10:00",
+        "count": 2
+      },
+      {
+        "time": "10:15",
+        "count": 4
+      },
+      {
+        "time": "10:30",
+        "count": 2
+      },
+      {
+        "time": "10:45",
+        "count": 5
+      },
+      {
+        "time": "11:00",
+        "count": 1
+      },
+      {
+        "time": "11:15",
+        "count": 6
+      },
+      {
+        "time": "11:30",
+        "count": 3
+      },
+      {
+        "time": "11:45",
+        "count": 4
+      },
+      {
+        "time": "12:00",
+        "count": 1
+      },
+      {
+        "time": "12:15",
+        "count": 4
+      },
+      {
+        "time": "12:30",
+        "count": 2
+      },
+      {
+        "time": "12:45",
+        "count": 5
+      },
+      {
+        "time": "13:00",
+        "count": 2
+      },
+      {
+        "time": "13:15",
+        "count": 6
+      },
+      {
+        "time": "13:30",
+        "count": 3
+      },
+      {
+        "time": "13:45",
+        "count": 4
+      },
+      {
+        "time": "14:00",
+        "count": 3
+      },
+      {
+        "time": "14:15",
+        "count": 5
+      },
+      {
+        "time": "14:30",
+        "count": 2
+      },
+      {
+        "time": "14:45",
+        "count": 5
+      },
+      {
+        "time": "15:00",
+        "count": 3
+      },
+      {
+        "time": "15:15",
+        "count": 6
+      },
+      {
+        "time": "15:30",
+        "count": 3
+      },
+      {
+        "time": "15:45",
+        "count": 5
+      },
+      {
+        "time": "16:00",
+        "count": 3
+      },
+      {
+        "time": "16:15",
+        "count": 6
+      },
+      {
+        "time": "16:30",
+        "count": 2
+      },
+      {
+        "time": "16:45",
+        "count": 5
+      },
+      {
+        "time": "17:00",
+        "count": 3
+      },
+      {
+        "time": "17:15",
+        "count": 5
+      },
+      {
+        "time": "17:30",
+        "count": 3
+      },
+      {
+        "time": "17:45",
+        "count": 6
+      },
+      {
+        "time": "18:00",
+        "count": 3
+      },
+      {
+        "time": "18:15",
+        "count": 6
+      },
+      {
+        "time": "18:30",
+        "count": 2
+      },
+      {
+        "time": "18:45",
+        "count": 6
+      },
+      {
+        "time": "19:00",
+        "count": 3
+      },
+      {
+        "time": "19:15",
+        "count": 7
+      },
+      {
+        "time": "19:30",
+        "count": 3
+      },
+      {
+        "time": "19:45",
+        "count": 4
+      },
+      {
+        "time": "20:00",
+        "count": 1
+      },
+      {
+        "time": "20:15",
+        "count": 3
+      },
+      {
+        "time": "20:30",
+        "count": 2
+      },
+      {
+        "time": "20:45",
+        "count": 3
+      },
+      {
+        "time": "21:00",
+        "count": 1
+      },
+      {
+        "time": "21:15",
+        "count": 5
+      },
+      {
+        "time": "21:30",
+        "count": 3
+      },
+      {
+        "time": "21:45",
+        "count": 3
+      },
+      {
+        "time": "22:00",
+        "count": 1
+      },
+      {
+        "time": "22:15",
+        "count": 3
+      },
+      {
+        "time": "22:30",
+        "count": 2
+      },
+      {
+        "time": "22:45",
+        "count": 3
+      },
+      {
+        "time": "23:00",
+        "count": 1
+      },
+      {
+        "time": "23:15",
+        "count": 4
+      },
+      {
+        "time": "23:30",
+        "count": 2
+      },
+      {
+        "time": "23:45",
+        "count": 2
+      }
+    ],
+    "peak": {
+      "time": "07:15",
+      "count": 7
+    },
+    "mean": 2.9
+  },
+  "speed": {
+    "avg_kmh": 67.4,
+    "p50_kmh": 56.3,
+    "p90_kmh": 119.1
+  },
+  "distance": {
+    "train_km": 4063.9
+  },
+  "snapshot": {
+    "time": "07:15",
+    "count": 7,
+    "trains": [
+      {
+        "trip_id": "14lv6",
+        "route": "RB75",
+        "lat": 49.917212,
+        "lon": 8.71062,
+        "kmh": 78.7
+      },
+      {
+        "trip_id": "16ci0",
+        "route": "RB68",
+        "lat": 49.813923,
+        "lon": 8.62582,
+        "kmh": 95.3
+      },
+      {
+        "trip_id": "19rbh",
+        "route": "RE80",
+        "lat": 49.879455,
+        "lon": 8.627826,
+        "kmh": 47.2
+      },
+      {
+        "trip_id": "2it",
+        "route": "RB66",
+        "lat": 49.859449,
+        "lon": 8.634326,
+        "kmh": 29.5
+      },
+      {
+        "trip_id": "td18",
+        "route": "RB75",
+        "lat": 49.919507,
+        "lon": 8.728681,
+        "kmh": 78.7
+      },
+      {
+        "trip_id": "ywml",
+        "route": "RB75",
+        "lat": 49.907106,
+        "lon": 8.594515,
+        "kmh": 67.3
+      },
+      {
+        "trip_id": "z8zt",
+        "route": "RB75",
+        "lat": 49.899269,
+        "lon": 8.623242,
+        "kmh": 67.3
+      }
+    ]
+  }
+}

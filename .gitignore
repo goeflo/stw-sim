@@ -3,6 +3,11 @@
 *.osm.pbf
 *.osm.pbf.part
 
+# SQLite-Datenbanken
+*.db
+*.db-wal
+*.db-shm
+
 # Gebaute Binaries
 /import
 /stwsim

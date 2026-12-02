@@ -1,0 +1,18 @@
+{
+  "db": "data/stw-sim.db",
+  "pbf": "/tmp/opencode/stw-sim-cache/Darmstadt.osm.pbf",
+  "gtfs_zip": "/tmp/opencode/stw-sim-cache/rv_free.zip",
+  "bbox": "49.78,8.55,49.96,8.80",
+  "full": false,
+  "stats": {
+    "rail_nodes": 10666,
+    "rail_edges": 21700,
+    "elements": 2544,
+    "stops": 17493,
+    "routes": 1042,
+    "trips": 1341,
+    "stop_times": 24098,
+    "file_bytes": 4096,
+    "imported_at_unix": 1796244494
+  }
+}

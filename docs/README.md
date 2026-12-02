@@ -12,6 +12,7 @@ Willkommen in der Dokumentation zu **stw-sim** (Thema: StellwerkSim).
 | [fahrplandaten.md](fahrplandaten.md) | Machbarkeitsnachweis: GTFS-Import (Fahrplan) und Zuordnung zum OSM-Graph |
 | [routing.md](routing.md) | Machbarkeitsnachweis: GTFS-Fahrten auf dem OSM-Gleisgraph routen |
 | [zeitmodell.md](zeitmodell.md) | Machbarkeitsnachweis: Züge nach Fahrplan bewegen (Zeitmodell) |
+| [persistenz.md](persistenz.md) | Persistenz in SQLite: Schema, Import und Simulation aus der Datenbank |
 | [architektur.md](architektur.md) | Zielbild & technische Architektur: Komponenten, Engine, Persistenz, Web-Schicht, Serveraufteilung und offene Entscheidungen |
 | [authentifizierung.md](authentifizierung.md) | Login, Passwort-Hashing, dritter Faktor und E-Mail-Verifizierung des Accounts |
 | [entscheidungen.md](entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen (Decision Log) |

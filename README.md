@@ -21,6 +21,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/fahrplandaten.md`](docs/fahrplandaten.md) | Machbarkeitsnachweis: GTFS-Import (Fahrplan) + Zuordnung zum OSM-Graph |
 | [`docs/routing.md`](docs/routing.md) | Machbarkeitsnachweis: GTFS-Fahrten auf dem OSM-Gleisgraph routen |
 | [`docs/zeitmodell.md`](docs/zeitmodell.md) | Machbarkeitsnachweis: Züge nach Fahrplan bewegen (Simulationszeit) |
+| [`docs/persistenz.md`](docs/persistenz.md) | Persistenz in SQLite: Schema, Import, Simulation aus der Datenbank |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
@@ -40,19 +41,22 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── import/          # PoC: OSM-Import (Gleise/Weichen/Signale → Graph)
 │   ├── gtfs/            # PoC: GTFS-Import (Fahrplan) + OSM-Zuordnung
 │   ├── route/           # PoC: GTFS-Fahrten auf dem OSM-Graph routen
-│   └── sim/             # PoC: Zeitmodell (Züge nach Fahrplan bewegen)
+│   ├── sim/             # PoC: Zeitmodell (Datei-basiert)
+│   ├── dbimport/        # Import OSM + GTFS -> SQLite
+│   └── simdb/           # Zeitmodell aus der SQLite-Datenbank
 ├── internal/
 │   ├── geo/             # Geo-Helfer (Distanz, BBox)
 │   ├── gtfs/            # GTFS-Parser (Dateien lesen)
 │   ├── osmrail/         # OSM-Gleisgraph + Kürzeste-Wege-Suche
-│   └── route/           # Snapping + Leg-Cache (Routing-Helfer)
+│   ├── route/           # Snapping + Leg-Cache (Routing-Helfer)
+│   ├── sim/             # Zeitmodell (DataSource-Schnittstelle)
+│   ├── store/           # SQLite-Persistenz (Schema, Import, Lesen)
+│   └── report/          # JSON/GeoJSON-Ausgabe + Konsolenzusammenfassung
 ├── data/
-│   ├── darmstadt-report.json          # OSM-Import-Ergebnis
-│   ├── gtfs-darmstadt-report.json     # GTFS-Import-Ergebnis
-│   ├── routing-darmstadt-report.json  # Routing-Ergebnis
-│   ├── routing-samples.geojson        # Beispiel-Zugläufe (GeoJSON)
-│   ├── zeitmodell-darmstadt-report.json # Zeitmodell-Ergebnis
-│   └── zeitmodell-snapshot.geojson    # Zugpositionen (GeoJSON)
+│   ├── *-report.json                # Ergebnisse der PoCs
+│   ├── routing-samples.geojson      # Beispiel-Zugläufe
+│   ├── zeitmodell-snapshot.geojson  # Zugpositionen
+│   └── (stw-sim.db – nicht versioniert) # SQLite-Datenbank
 └── docs/                # Ausführliche Dokumentation
     ├── README.md        # Einstieg & Index der Doku
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
@@ -61,6 +65,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
     ├── fahrplandaten.md # Machbarkeitsnachweis GTFS-Import (Fahrplan)
     ├── routing.md       # Machbarkeitsnachweis Routing auf dem OSM-Graph
     ├── zeitmodell.md    # Machbarkeitsnachweis Zeitmodell (Fahrplan)
+    ├── persistenz.md    # Persistenz in SQLite
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
@@ -69,7 +74,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Vier Machbarkeitsnachweise sind umgesetzt:
+Fünf Machbarkeitsnachweise sind umgesetzt:
 
 1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
    routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
@@ -86,6 +91,10 @@ Vier Machbarkeitsnachweise sind umgesetzt:
 4. **Zeitmodell** ([`cmd/sim`](cmd/sim/main.go)): Züge nach Fahrplan bewegen.
    Ergebnis: 350 aktive Fahrten/Tag, Spitze **7 Züge um 07:15**, Ø 67 km/h
    ([`docs/zeitmodell.md`](docs/zeitmodell.md)).
+5. **Persistenz** ([`cmd/dbimport`](cmd/dbimport/main.go),
+   [`cmd/simdb`](cmd/simdb/main.go), [`internal/store`](internal/store/store.go)):
+   Daten in **SQLite**, Simulation **aus der Datenbank**. Ergebnis identisch zu
+   `cmd/sim` ([`docs/persistenz.md`](docs/persistenz.md)).
 
 ## Mitwirken / Dokumentieren
 

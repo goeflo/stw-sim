@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.71062,
+          49.917212
+        ]
+      },
+      "properties": {
+        "kmh": 78.7,
+        "route": "RB75",
+        "trip_id": "14lv6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.62582,
+          49.813923
+        ]
+      },
+      "properties": {
+        "kmh": 95.3,
+        "route": "RB68",
+        "trip_id": "16ci0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.627826,
+          49.879455
+        ]
+      },
+      "properties": {
+        "kmh": 47.2,
+        "route": "RE80",
+        "trip_id": "19rbh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.634326,
+          49.859449
+        ]
+      },
+      "properties": {
+        "kmh": 29.5,
+        "route": "RB66",
+        "trip_id": "2it"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.728681,
+          49.919507
+        ]
+      },
+      "properties": {
+        "kmh": 78.7,
+        "route": "RB75",
+        "trip_id": "td18"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.594515,
+          49.907106
+        ]
+      },
+      "properties": {
+        "kmh": 67.3,
+        "route": "RB75",
+        "trip_id": "ywml"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.623242,
+          49.899269
+        ]
+      },
+      "properties": {
+        "kmh": 67.3,
+        "route": "RB75",
+        "trip_id": "z8zt"
+      }
+    }
+  ]
+}

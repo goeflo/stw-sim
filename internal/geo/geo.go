@@ -1,7 +1,11 @@
 // Package geo provides small geographic helpers shared by the import tools.
 package geo
 
-import "math"
+import (
+	"fmt"
+	"math"
+	"strings"
+)
 
 // Point is a WGS84 coordinate.
 type Point struct {
@@ -36,4 +40,15 @@ func (b BBox) Contains(p Point) bool {
 func Round(v float64, decimals int) float64 {
 	p := math.Pow(10, float64(decimals))
 	return math.Round(v*p) / p
+}
+
+// ParseBBox parses "minLat,minLon,maxLat,maxLon".
+func ParseBBox(s string) (BBox, error) {
+	var b BBox
+	_, err := fmt.Sscanf(strings.ReplaceAll(s, " ", ""), "%f,%f,%f,%f",
+		&b.MinLat, &b.MinLon, &b.MaxLat, &b.MaxLon)
+	if err != nil {
+		return b, fmt.Errorf("erwartet minLat,minLon,maxLat,maxLon: %w", err)
+	}
+	return b, nil
 }

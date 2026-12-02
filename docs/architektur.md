@@ -179,7 +179,9 @@ ohne sie heute zu erzwingen.
 | Snapshots/Journal | Periodische Zustandssicherung, Ereignisse | SQLite |
 
 Der Zugriff erfolgt ausschließlich über Interfaces im `store`-Paket, sodass
-die konkrete Datenbank austauschbar bleibt.
+die konkrete Datenbank austauschbar bleibt. Umgesetzt ist das in
+[`internal/store`](../internal/store/store.go) (SQLite via `modernc.org/sqlite`,
+ohne cgo); Details unter [persistenz.md](persistenz.md).
 
 ## Game-Client / Rendering (offen)
 
