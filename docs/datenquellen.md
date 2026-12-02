@@ -29,9 +29,64 @@ nur **Deutschland** als Region betrachtet.
 | Realtime/Verkehrslage (optional) | **DB Timetables API** | offen (prüfen) |
 | Austausch-/Zielformat | **railML 3** (Infrastructure/Timetable/Interlocking) | offen (railML.org) |
 
+### Für Automatisierung: Datei-Extrakte statt Public-API
+
+Die **öffentliche Overpass-API ist für automatisierte, wiederkehrende Updates
+nicht geeignet** – sie ist für menschliche/browserbasierte Nutzung gedacht und
+war bei Tests überlastet (HTTP 502/406). Für den automatischen Betrieb gilt:
+
+- **Primär:** regelmäßig **Geofabrik-Extrakte** (`.osm.pbf`) laden –
+  `germany-latest.osm.pbf` wird **täglich** neu erzeugt (bei Tests: ~4,9 GB,
+  Stand 2026-12-02); zusätzlich existieren **Jahres-Snapshots**.
+- **Optional:** eine **eigene Overpass-Instanz** für gezielte Abfragen.
+- Der Import läuft dann **offline** gegen die heruntergeladene Datei – robust,
+  wiederholbar und unabhängig von API-Limits.
+
 Wichtig: Das **Original-StellwerkSim ist proprietär** – dessen Daten dürfen
 **nicht** übernommen werden. Ebenso sind manche DB-Dienste (z. B. das
 Infrastrukturregister ISR) **kostenpflichtig**.
+
+## Machbarkeit & Risiko
+
+**Einschätzung: Eine vollautomatische Datenversorgung ist realistisch – mit
+klar benannten Grenzen.** Es gibt maschinenlesbare, regelmäßig aktualisierte
+Quellen:
+
+| Quelle | Inhalt | Aktualisierung | Automatisierbar |
+| --- | --- | --- | --- |
+| Geofabrik `germany-latest.osm.pbf` | Topologie, Weichen, Signale, Stellwerke | **täglich** (getestet 2026-12-02) | **ja** |
+| DELFI GTFS/NeTEx | Fahrpläne (Soll) | regelmäßig | **ja** |
+| DB OpenStation | Bahnhofsinfrastruktur | API | **ja** |
+
+**Deterministisch ableitbar (ohne Handarbeit):**
+
+- Fahrstraßen-/Verschlusslogik aus der Gleis-**Topologie** (Konnektivität +
+  Weichen) über Regeln.
+- Kontrollbereichsgrenzen aus der Zuordnung von Stellwerken/Betriebsstellen.
+- Zuordnung von Signalen/Weichen zu Gleisabschnitten aus der Geometrie.
+
+**Nicht automatisch vorhanden (das eigentliche Risiko):**
+
+- **Fahrstraßen-/Verschlusslogik** – OSM liefert nur Elemente, keine Logik.
+- **Vollständigkeit der Signale** in OSM **variiert** je Region.
+- Exakte **Gleisbelegung** innerhalb von Bahnhöfen (GTFS ist gröber).
+
+**Gegenmaßnahmen (damit keine Handarbeit nötig wird):**
+
+- Alles **algorithmisch erzeugen** – niemals Einzelelemente von Hand pflegen.
+- **Qualitäts-Gate**: Der Import wird **nicht aktiviert**, wenn Kennzahlen
+  (z. B. Weichen pro Strecken-km, Signale pro Bahnhof) Schwellenwerte
+  unterschreiten.
+- **Versionierung + automatischer Rollback** auf den letzten guten Stand.
+- Fehlende Elemente → **regelbasierter Fallback** (z. B. Blocksignale
+  generieren), statt manueller Nachbearbeitung.
+- **Scope-Gate**: Zu lückenhafte Gebiete werden automatisch **nicht** ins
+  angebotene Netz aufgenommen.
+
+> **Kernkonsequenz:** Voraussetzung ist eine **deterministische,
+> selbstprüfende Pipeline**. Datenqualität wird zur **Kennzahl mit Automatik**,
+> nicht zur manuellen Aufgabe. Die Pflege der Rohdaten passiert **upstream**
+> (OSM-Community, DELFI) – das Projekt liest nur.
 
 ## Quellen im Detail
 
@@ -145,6 +200,37 @@ DB OpenStation/Timetables ─┘
 Die Import-Schritte sollten **separat vom Spielbetrieb** laufen (eigene
 `cmd/`-Tools), damit Rohdaten und Laufzeit-Zustand getrennt bleiben.
 
+## Automatische Aktualisierung
+
+Ziel: **einmal pro Jahr oder halbjährlich** neu einlesen – **ohne manuelle
+Datenmanipulation**. Empfohlener Ablauf:
+
+1. **Fetch** (geplant, z. B. per Cron/Automation):
+   - `germany-latest.osm.pbf` (Geofabrik, täglich)
+   - DELFI GTFS/NeTEx (opendata-oepnv / gtfs.de)
+   - optional: DB OpenStation
+   - Jede Quelle mit **Datum + Checksumme** protokollieren.
+2. **Build** (deterministisch, offline): PBF parsen (osmium/osm2pgsql oder
+   Go-Parser), GTFS/NeTEx parsen, verknüpfen, Regeln anwenden → internes
+   Modell.
+3. **Validate** (automatische Qualitätsprüfung):
+   - Kennzahlen je Region/Stellwerk (Abdeckung Signale/Weichen, Ausreißer).
+   - **Gate:** Bei Unterschreitung wird das Update **nicht** aktiviert.
+4. **Persist & Versionieren:** neues Daten-Set mit Version/Datum in SQLite.
+5. **Aktivieren:** atomarer (blue/green) Wechsel; der **letzte gute Stand**
+   bleibt bis zur erfolgreichen Validierung aktiv (**Rollback**).
+
+Eigenschaften:
+
+- **Idempotent:** gleiche Eingabe → gleiches Ergebnis.
+- **Reproduzierbar:** Version/Datum jeder Quelle wird festgehalten.
+- **Ohne Handarbeit:** Die „Konfiguration" ist ein **Regelwerk**, kein
+  Einzeldatenbestand.
+
+> Bei Tests waren die **öffentlichen Overpass-Endpunkte** überlastet
+> (`502`/`406`/`server too busy`) – ein weiteres Argument für den Import aus
+> **Datei-Extrakten** statt über die Public-API.
+
 ## Lizenz & Recht (wichtig!)
 
 - **ODbL (OSM):** Namensnennung + Share-alike für abgeleitete **Datenbanken**.
@@ -157,7 +243,9 @@ Die Import-Schritte sollten **separat vom Spielbetrieb** laufen (eigene
 ## Offene Fragen
 
 - [ ] Genauigkeitsziel: möglichst **real** (reale Gleise/Signale) oder
-      **vereinfacht/fiktiv**?
+      **vereinfacht/fiktiv**? (Grundsatzentscheidung!)
+- [ ] Schwellenwerte für das **Qualitäts-Gate** festlegen (Abdeckung, Dichte).
+- [ ] Welche Gebiete erfüllen die Schwelle? (automatischer Scope)
 - [ ] Wie wird **Fahrstraßen-/Verschlusslogik** modelliert? OSM liefert nur
       Elemente, **keine** Fahrstraßen – diese müssen selbst abgeleitet/gepflegt
       werden.
@@ -170,6 +258,7 @@ Die Import-Schritte sollten **separat vom Spielbetrieb** laufen (eigene
 
 ## Quellen
 
+- Geofabrik Deutschland-Extrakt: https://download.geofabrik.de/europe/germany.html – abgerufen 2026-12-02 (Datei `germany-latest.osm.pbf`, Last-Modified 2026-12-02)
 - GTFS für Deutschland: https://gtfs.de/ – abgerufen 2026-12-02
 - OpenData ÖPNV / DELFI: https://opendata-oepnv.de/ – abgerufen 2026-12-02
 - OSM Wiki, `railway=switch`: https://wiki.openstreetmap.org/wiki/DE:Tag:railway%3Dswitch – abgerufen 2026-12-02
