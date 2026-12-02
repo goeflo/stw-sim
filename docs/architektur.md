@@ -38,8 +38,10 @@ Go-Backend, SQLite als Datenbank, Frontend im Browser.
 | **World (Domänenmodell)** | Regionen, Stellwerke, Kontrollbereiche, Gleise, Signale, Weichen, Fahrstraßen, Züge, Fahrpläne |
 | **Control (Steuerung)** | Spieler-Kommandos, Validierung (Sicherheitsregeln), Konfliktbehandlung |
 | **Store (Persistenz)** | SQLite-Zugriff hinter Repository-Interfaces, Migrationen, Snapshots/Journal |
-| **Web** | HTTP-Server, Go-`html/template`, htmx-Endpunkte, Auth/Sessions |
-| **Realtime** | Live-Aktualisierung der Oberfläche (SSE oder WebSocket) |
+| **Portal (Internetseite)** | HTTP-Server, Go-`html/template`, htmx: Spielinfos, laufende Stellwerke, aktive Spieler, Konto |
+| **Game-Client (Gleisbild)** | Browser-Anwendung zur Stellwerksbedienung – Technologie offen, **nicht** Go-Templates/htmx |
+| **Auth** | Registrierung, Login, Passwort-Hashing, 3. Faktor, E-Mail-Verifizierung, Sessions |
+| **Realtime** | Live-Aktualisierung (SSE oder WebSocket) für Portal und Game-Client |
 
 ### 1. Engine – Simulationskern
 
@@ -73,13 +75,27 @@ Signalstellungen, belegte Fahrstraßen).
   **Snapshots**; heiße Simulationsdaten liegen im Speicher.
 - SQLite ist **Single-Writer** → Schreibzugriffe serialisieren.
 
-### 5. Web – Website & UI
+### 5. Zwei getrennte Frontends
 
-- Ein HTTP-Server liefert Go-Templates und die htmx-Endpunkte.
-- Dient zwei „Gesichtern“:
-  1. **Portal/Website**: Login, Stellwerksliste, Lobby, Konto (htmx-freundlich).
-  2. **Stellwerks-Oberfläche (Gleisbild)**: stark interaktive Darstellung,
-     siehe [Frontend / Rendering](#frontend--rendering-offen).
+Es gibt bewusst **zwei unterschiedliche Frontends**:
+
+**a) Portal / Internetseite** (`web/`)
+- Umfang: Informationen zum Spiel, aktuell laufende Stellwerke, wo welche
+  Spieler gerade aktiv sind, Konto/Login.
+- Technologie: **Go-`html/template` + htmx** (entschieden). Server-gerendert,
+  wenig clientseitige Logik.
+
+**b) Game-Client / Gleisbild-Oberfläche** (eigener Ordner, z. B. `game-client/`)
+- Umfang: die eigentliche Stellwerksbedienung (Signale, Weichen, Wege).
+- Technologie: **noch offen und bewusst anders** als das Portal – **kein**
+  Go-`html/template`/htmx. Siehe
+  [Game-Client / Rendering](#game-client--rendering-offen).
+- Kommuniziert mit dem Backend über eine API (REST + Echtzeit-Kanal).
+
+Beide Frontends werden vom **selben Go-Backend** bedient (statische Assets +
+API). Unterschiedliche Frontend-Technologie erfordert **keinen** zweiten
+Serverprozess – siehe
+[Serveraufteilung](#serveraufteilung-ein-server-oder-zwei).
 
 ### 6. Realtime – Live-Updates
 
@@ -113,6 +129,11 @@ Falls nötig, lässt sich das später trennen: mehrere `cmd/`-Binaries, die
 gemeinsame `internal/`-Pakete nutzen; die Engine exponiert dann z. B. gRPC/
 REST/WebSocket. Die Modularität im Code macht diese Trennung vorbereitbar,
 ohne sie heute zu erzwingen.
+
+> **Nicht verwechseln:** Zwei unterschiedliche **Frontend-Technologien**
+> (Portal vs. Game-Client) bedeuten **nicht** zwei Serverprozesse. Beide
+> werden von einem Go-Backend ausgeliefert/bedient; der Game-Client ist nur
+> ein anderer Client derselben API.
 
 ## Nebenläufigkeit & Zeitmodell
 
@@ -154,17 +175,30 @@ ohne sie heute zu erzwingen.
 Der Zugriff erfolgt ausschließlich über Interfaces im `store`-Paket, sodass
 die konkrete Datenbank austauschbar bleibt.
 
-## Frontend / Rendering (offen)
+## Game-Client / Rendering (offen)
 
-- **Portal/Website**: Go-Templates + htmx (entschieden).
-- **Gleisbild-Oberfläche**: Technologie **noch offen**. Optionen:
-  - **SVG**: deklarativ, gut wartbar, DOM-Interaktion – gut für moderate
-    Größen.
-  - **Canvas**: hohe Performance bei vielen Objekten, aber mehr manueller
-    Aufwand.
-  - **WebGL**: für sehr große/aufwändige Darstellungen.
-- htmx eignet sich gut für Formulare/Listen, weniger für ein hochinteraktives
-  Gleisbild → hier ggf. eine kleine JS/TS-Schicht oder ein Framework ergänzen.
+Das **Portal** nutzt Go-Templates + htmx (entschieden). Für den **Game-Client**
+(Gleisbild) ist die Technologie **noch offen** und unterscheidet sich bewusst
+vom Portal. Optionen:
+
+- **SVG**: deklarativ, gut wartbar, DOM-Interaktion – gut für moderate Größen.
+- **Canvas**: hohe Performance bei vielen Objekten, mehr manueller Aufwand.
+- **WebGL**: für sehr große/aufwändige Darstellungen.
+
+Rahmenbedingungen:
+
+- htmx ist für das Gleisbild **nicht** vorgesehen.
+- Anbindung über eine API + Echtzeit-Kanal (SSE/WebSocket).
+- Ggf. eigene Build-Pipeline (z. B. TypeScript-Bundler), getrennt vom Portal.
+
+## Authentifizierung
+
+Details siehe [authentifizierung.md](authentifizierung.md). Kurz:
+
+- Login mit **Benutzername + Passwort** (Passwort sicher gehasht).
+- Zusätzlich ein **dritter Faktor** (Auswahl noch offen).
+- **E-Mail-Verifizierung** des Accounts (Double-Opt-in).
+- Session-/Token-Verwaltung für Portal und Game-Client.
 
 ## Offene Entscheidungen
 
@@ -173,6 +207,7 @@ die konkrete Datenbank austauschbar bleibt.
 - [ ] Tick-Rate und Simulations-Zeitmodell (Echtzeit vs. beschleunigt).
 - [ ] Format/Protokoll der Zugübergabe und Definition der Kontrollbereichs-
       Grenzen.
+- [ ] Konkreter **dritter Faktor** für den Login (z. B. TOTP, WebAuthn).
 - [ ] Authentifizierung: eigene Konten vs. Anbindung an bestehende STS-Accounts.
 - [ ] Umgang mit bestehenden STS-Datenformaten (Lizenz/Rechte prüfen!).
 - [ ] Unterstützung mehrerer Spielinstanzen.

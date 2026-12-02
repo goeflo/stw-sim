@@ -19,6 +19,8 @@ hier dokumentiert wird.
 └── docs/
     ├── README.md        # Einstieg & Index der Dokumentation
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
+    ├── architektur.md   # Zielbild & technische Architektur
+    ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     └── repository.md    # Diese Datei
 ```
 
