@@ -103,10 +103,40 @@ Die Sicherheitslogik ist unit-getestet
 ## Grenzen
 
 - **Fahrstraßen sind heuristisch** (kein echtes Signalplan-Abbild).
-- **Züge beachten Signale noch nicht** – sie fahren weiter nach Fahrplan.
-  (Signal-/Weichenwirkung auf Züge ist der nächste Schritt.)
+- **Züge folgen Signalen** (siehe oben), aber nur **Halt/Fahrt** (kein
+  Hp2/Langsamfahrt) und ohne Sichtweite.
 - **Keine Übergabe** zwischen Bereichen (Zugweitergabe an Nachbarstellwerk).
 - Kommandos sind **in-process**; es gibt noch **keine HTTP-/Game-Client-Anbindung**.
+
+## Züge & Steuerung verbinden (cmd/interlock)
+
+[`cmd/interlock`](../cmd/interlock/main.go) verbindet die Steuerung mit den
+Zügen über [`internal/drive`](../internal/drive/drive.go):
+
+- Die Züge beziehen ihre **Signalbegriffe aus der Steuerungsschicht**
+  (`control.Aspect`).
+- Ein Zug **bremst** vor einem roten Hauptsignal und **hält**; ein
+  **Fahrstraßen-Kommando** (`SetRoute`) setzt das Signal auf Fahrt und **gibt
+  den Zug frei**.
+
+**Ablauf (Demo, Spieler „florian“):**
+
+1. Spieler übernimmt die Bereiche; alle Signale auf Fahrt, **ein Hauptsignal
+   auf Halt** gesetzt.
+2. Zug fährt an, **bremst** vor dem roten Signal und hält.
+3. Dispatcher (hier scripted) stellt die **Fahrstraße**:
+   `SetRoute … -> Signal … auf Fahrt`.
+4. Zug fährt weiter bis zum Ziel.
+
+```bash
+go run ./cmd/interlock
+#   CMD: SetRoute rt_sig_... -> Signal sig_... auf Fahrt
+#   ... Zug bremst, hält, fährt nach Freigabe weiter ...
+```
+
+Damit ist der Kern geschlossen: **Stellwerk bedient → Signal gestellt → Zug
+fährt**. Ergebnis: [`data/interlock-report.json`](../data/interlock-report.json),
+[`data/interlock-path.geojson`](../data/interlock-path.geojson).
 
 ## Nächste Schritte
 

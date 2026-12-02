@@ -244,3 +244,14 @@ func (c *Control) Snapshot() Snapshot {
 
 // Model returns the underlying model.
 func (c *Control) Model() *Model { return c.m }
+
+// Aspect returns the current aspect of a signal ("go"/"stop"). Unknown signals
+// are reported as "go" so trains are not held by signals outside the model.
+func (c *Control) Aspect(signalID string) string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if a, ok := c.signals[signalID]; ok {
+		return string(a)
+	}
+	return string(Go)
+}

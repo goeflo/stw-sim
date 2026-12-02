@@ -1,8 +1,6 @@
-// Command signals demonstrates signal-following train movement: it places the
-// Hauptsignale (main) and Vorsignale (distant) from the database along a
-// routed trip, sets one main signal to stop, and simulates the train braking to
-// a halt — the way a real driver brakes when the distant signal announces
-// "Halt erwarten".
+// Command signals demonstrates signal-following train movement driven by the
+// signal aspects stored on the train's route (standalone variant: the release
+// is scripted). See cmd/interlock for the version wired to the control layer.
 package main
 
 import (
@@ -12,6 +10,7 @@ import (
 	"math"
 	"sort"
 
+	"github.com/goeflo/stw-sim/internal/drive"
 	"github.com/goeflo/stw-sim/internal/geo"
 	"github.com/goeflo/stw-sim/internal/report"
 	"github.com/goeflo/stw-sim/internal/sim"
@@ -27,28 +26,20 @@ type signalInfo struct {
 	Aspect string  `json:"aspect"`
 }
 
-type sampleInfo struct {
-	T     float64 `json:"t_s"`
-	Km    float64 `json:"km"`
-	Kmh   float64 `json:"kmh"`
-	Limit float64 `json:"limit_kmh"`
-	Note  string  `json:"note,omitempty"`
-}
-
 type sigReport struct {
-	TripID     string       `json:"trip_id"`
-	Route      string       `json:"route"`
-	LengthKM   float64      `json:"length_km"`
-	Accel      float64      `json:"accel_ms2"`
-	Brake      float64      `json:"brake_ms2"`
-	MarginM    float64      `json:"stop_margin_m"`
-	StopMain   string       `json:"stop_main_signal"`
-	StopAtM    float64      `json:"stop_at_m"`
-	BrakeStart float64      `json:"brake_start_m"`
-	Distant    string       `json:"distant_signal"`
-	DistantM   float64      `json:"distant_m"`
-	Signals    []signalInfo `json:"signals"`
-	Samples    []sampleInfo `json:"samples"`
+	TripID     string         `json:"trip_id"`
+	Route      string         `json:"route"`
+	LengthKM   float64        `json:"length_km"`
+	Accel      float64        `json:"accel_ms2"`
+	Brake      float64        `json:"brake_ms2"`
+	MarginM    float64        `json:"stop_margin_m"`
+	StopMain   string         `json:"stop_main_signal"`
+	StopAtM    float64        `json:"stop_at_m"`
+	BrakeStart float64        `json:"brake_start_m"`
+	Distant    string         `json:"distant_signal"`
+	DistantM   float64        `json:"distant_m"`
+	Signals    []signalInfo   `json:"signals"`
+	Samples    []drive.Sample `json:"samples"`
 }
 
 func main() {
@@ -61,7 +52,7 @@ func main() {
 		accel  = flag.Float64("accel", 0.5, "acceleration (m/s^2)")
 		brake  = flag.Float64("brake", 0.7, "braking deceleration (m/s^2)")
 		margin = flag.Float64("margin", 30, "stop this many metres before the signal")
-		maxspd = flag.Float64("maxspeed", 44, "max speed (m/s, ~160 km/h)")
+		maxspd = flag.Float64("maxspeed", 44, "max speed (m/s)")
 		dt     = flag.Float64("dt", 1, "integration step (s)")
 		run    = flag.Float64("run", 3600, "max simulated seconds")
 		snap   = flag.Float64("snapdist", 40, "max signal distance to the track (m)")
@@ -84,25 +75,16 @@ func main() {
 	if err != nil {
 		log.Fatalf("build: %v", err)
 	}
-	if len(trajs) == 0 {
-		log.Fatal("keine Züge")
-	}
 	els, err := db.Elements()
 	if err != nil {
 		log.Fatalf("elements: %v", err)
 	}
-
 	tr := pickTrajectory(trajs, els, *snap, *trip)
 	if tr == nil {
 		log.Fatal("kein passender Zug mit Signalen gefunden")
 	}
 	signals := placeSignals(tr, els, *snap)
-	if len(signals) == 0 {
-		log.Fatal("keine Signale entlang der Strecke gefunden")
-	}
 
-	// choose the main signal to set to stop
-	// choose a main signal that is well inside the route to set to stop
 	var mains []*signalInfo
 	for i := range signals {
 		if (signals[i].Kind == "main" || signals[i].Kind == "combined") && signals[i].DistM > 500 {
@@ -125,8 +107,6 @@ func main() {
 	}
 	stopMain := mains[idx]
 	stopMain.Aspect = "stop"
-
-	// preceding distant announces "Halt erwarten"
 	var distant *signalInfo
 	for i := range signals {
 		if signals[i].Kind == "distant" && signals[i].DistM < stopMain.DistM {
@@ -139,20 +119,50 @@ func main() {
 		distant.Aspect = "halt"
 	}
 
-	_, samples := drive(tr, signals, stopMain, distant, *accel, *brake, *margin, *maxspd, *dt, *run)
+	// aspect map + track signals
+	asp := drive.MapAspects{}
+	var tsigs []drive.TrackSignal
+	for i := range signals {
+		if signals[i].Aspect == "" {
+			signals[i].Aspect = "go"
+		}
+		asp[signals[i].ID] = signals[i].Aspect
+		tsigs = append(tsigs, drive.TrackSignal{ID: signals[i].ID, Kind: signals[i].Kind, Dist: signals[i].DistM})
+	}
+	asp[stopMain.ID] = "stop"
 
-	vSched := schedSpeedAt(tr, stopMain.DistM-*margin)
+	p := drive.Params{Accel: *accel, Brake: *brake, Margin: *margin, MaxSpeed: *maxspd, DT: *dt}
+
+	// scripted release: after standing 30 s, the dispatcher sets the signal to go
+	stopStart := -1.0
+	samples, _ := drive.Simulate(tr, tsigs, asp, p, *run, func(ev drive.Event) {
+		if ev.NextRed != "" && ev.Stopped {
+			if stopStart < 0 {
+				stopStart = ev.T
+			} else if ev.T-stopStart > 30 {
+				asp[ev.NextRed] = "go"
+				for i := range signals {
+					if signals[i].ID == ev.NextRed {
+						signals[i].Aspect = "go"
+					}
+				}
+				stopStart = -1
+			}
+		} else {
+			stopStart = -1
+		}
+	})
+
+	vSched := schedSpeed(tr, stopMain.DistM-*margin)
 	brakeStart := stopMain.DistM - *margin - (vSched*vSched)/(2*(*brake))
 	if brakeStart < 0 {
 		brakeStart = 0
 	}
-
 	rep := sigReport{
 		TripID: tr.TripID, Route: tr.Route, LengthKM: geo.Round(tr.KM, 3),
 		Accel: *accel, Brake: *brake, MarginM: *margin,
 		StopMain: stopMain.ID, StopAtM: geo.Round(stopMain.DistM-*margin, 1),
-		BrakeStart: geo.Round(brakeStart, 1),
-		Signals:    signals, Samples: samples,
+		BrakeStart: geo.Round(brakeStart, 1), Signals: signals, Samples: samples,
 	}
 	if distant != nil {
 		rep.Distant, rep.DistantM = distant.ID, geo.Round(distant.DistM, 1)
@@ -164,7 +174,6 @@ func main() {
 	if err := writePathGeoJSON(*geoj, tr, signals); err != nil {
 		log.Fatalf("write geojson: %v", err)
 	}
-
 	printSummary(rep)
 	fmt.Printf("\nReport:  %s\nGeoJSON: %s\n", *out, *geoj)
 }
@@ -178,8 +187,7 @@ func pickTrajectory(trajs []sim.Trajectory, els []store.Element, snap float64, t
 		}
 		return nil
 	}
-	best := -1
-	bestScore := -1
+	best, bestScore := -1, -1
 	for i := range trajs {
 		if trajs[i].KM < 5 {
 			continue
@@ -187,13 +195,12 @@ func pickTrajectory(trajs []sim.Trajectory, els []store.Element, snap float64, t
 		n := 0
 		for _, s := range placeSignals(&trajs[i], els, snap) {
 			if s.Kind == "main" || s.Kind == "combined" {
-				n += 1
+				n++
 			}
 		}
 		score := n*100 + int(trajs[i].KM)
 		if score > bestScore {
-			bestScore = score
-			best = i
+			bestScore, best = score, i
 		}
 	}
 	if best < 0 {
@@ -202,15 +209,10 @@ func pickTrajectory(trajs []sim.Trajectory, els []store.Element, snap float64, t
 	return &trajs[best]
 }
 
-// placeSignals projects database signals onto the trajectory.
 func placeSignals(tr *sim.Trajectory, els []store.Element, snap float64) []signalInfo {
 	var out []signalInfo
 	for _, e := range els {
-		if e.Kind != "signal" {
-			continue
-		}
-		kind := e.Subtype
-		if kind == "" {
+		if e.Kind != "signal" || e.Subtype == "" {
 			continue
 		}
 		p := geo.Point{Lat: e.Lat, Lon: e.Lon}
@@ -226,13 +228,13 @@ func placeSignals(tr *sim.Trajectory, els []store.Element, snap float64) []signa
 		if bestD > snap {
 			continue
 		}
-		out = append(out, signalInfo{ID: fmt.Sprintf("sig_%d", e.OSMID), Kind: kind, DistM: geo.Round(bestAlong, 1)})
+		out = append(out, signalInfo{ID: fmt.Sprintf("sig_%d", e.OSMID), Kind: e.Subtype, DistM: geo.Round(bestAlong, 1)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].DistM < out[j].DistM })
 	return out
 }
 
-func schedSpeedAt(tr *sim.Trajectory, d float64) float64 {
+func schedSpeed(tr *sim.Trajectory, d float64) float64 {
 	for i := 0; i+1 < len(tr.D); i++ {
 		if d >= tr.D[i] && d <= tr.D[i+1] {
 			dur := tr.Times[i+1].Arr - tr.Times[i].Dep
@@ -245,122 +247,18 @@ func schedSpeedAt(tr *sim.Trajectory, d float64) float64 {
 	return 44
 }
 
-// signalLimit returns the permitted speed (m/s) at distance d considering
-// upcoming stop signals.
-func signalLimit(signals []signalInfo, d, margin, brake float64) float64 {
-	limit := math.Inf(1)
-	for i := range signals {
-		s := &signals[i]
-		if (s.Kind == "main" || s.Kind == "combined") && s.Aspect == "stop" && s.DistM > d-1 {
-			gap := s.DistM - margin - d
-			if gap < 0 {
-				gap = 0
-			}
-			vl := math.Sqrt(2 * brake * gap)
-			if vl < limit {
-				limit = vl
-			}
-		}
-	}
-	return limit
-}
-
-func drive(tr *sim.Trajectory, signals []signalInfo, stopMain, distant *signalInfo, accel, brake, margin, maxspd, dt, runUntil float64) (bool, []sampleInfo) {
-	length := tr.D[len(tr.D)-1]
-	d := 0.0
-	v := 0.0
-	t := float64(tr.Times[0].Dep)
-	nextStop := 1
-	lastStop := len(tr.Times) - 1
-	dwellUntil := -1.0
-	stopStart := -1.0
-	released := false
-
-	var samples []sampleInfo
-	lastSample := t
-	addSample := func(note string) {
-		samples = append(samples, sampleInfo{
-			T: geo.Round(t, 1), Km: geo.Round(d/1000, 3),
-			Kmh: geo.Round(v*3.6, 1), Limit: geo.Round(math.Min(signalLimit(signals, d, margin, brake), maxspd)*3.6, 1), Note: note,
-		})
-	}
-	addSample("Start")
-
-	tEnd := t + runUntil
-	for t < tEnd && d < length {
-		// release the stop signal after the train has been standing for a while
-		if stopStart > 0 && !released && t-stopStart > 30 {
-			stopMain.Aspect = "go"
-			if distant != nil {
-				distant.Aspect = "fahrt"
-			}
-			released = true
-			addSample("Hauptsignal " + stopMain.ID + " auf Fahrt")
-		}
-
-		vSched := schedSpeedAt(tr, d)
-		vLim := math.Min(signalLimit(signals, d, margin, brake), maxspd)
-		vTarget := math.Min(vSched, vLim)
-		if dwellUntil > t {
-			vTarget = 0
-		}
-
-		if v < vTarget {
-			v = math.Min(vTarget, v+accel*dt)
-		} else {
-			v = math.Max(vTarget, v-brake*dt)
-		}
-		if v < 0 {
-			v = 0
-		}
-		d += v * dt
-		t += dt
-
-		// arrival at scheduled stop
-		if nextStop <= lastStop && d >= tr.D[nextStop]-1 {
-			d = tr.D[nextStop]
-			dwell := float64(tr.Times[nextStop].Dep - tr.Times[nextStop].Arr)
-			if dwell > 0 && dwellUntil < t {
-				dwellUntil = t + dwell
-			}
-			nextStop++
-		}
-
-		// detect standing before the stop signal
-		if stopMain.Aspect == "stop" && v < 0.5 && math.Abs(d-(stopMain.DistM-margin)) < 20 {
-			if stopStart < 0 {
-				stopStart = t
-				addSample("Halt am Hauptsignal " + stopMain.ID)
-			}
-		}
-
-		if t-lastSample >= 30 {
-			addSample("")
-			lastSample = t
-		}
-	}
-	addSample("Ende")
-	return d >= length, samples
-}
-
 func printSummary(rep sigReport) {
 	fmt.Println("=== Signale & Bremsen (Haupt-/Vorsignal) ===")
 	fmt.Printf("Zug:      %s (Linie %s), %.1f km\n", rep.TripID, rep.Route, rep.LengthKM)
-	fmt.Printf("Hauptsignal %s auf HALT bei %.0f m (Zughalt bei %.0f m)\n", rep.StopMain, rep.StopAtM+rep.MarginM, rep.StopAtM)
-	fmt.Printf("Vorsignal  %s bei %.0f m zeigt \"Halt erwarten\" -> Bremsbeginn ~%.0f m\n", rep.Distant, rep.DistantM, rep.BrakeStart)
-	fmt.Printf("Fahrdynamik: a=%.2f m/s², b=%.2f m/s²\n", rep.Accel, rep.Brake)
+	fmt.Printf("Hauptsignal %s auf HALT bei %.0f m; Vorsignal %s bei %.0f m (\"Halt erwarten\"), Bremsbeginn ~%.0f m\n",
+		rep.StopMain, rep.StopAtM+rep.MarginM, rep.Distant, rep.DistantM, rep.BrakeStart)
 	fmt.Println("--- Fahrverlauf (Auszug) ---")
 	n := len(rep.Samples)
 	for i, s := range rep.Samples {
-		show := i == 0 || i == n-1 || s.Note != ""
-		if !show && i%4 == 0 {
-			show = true
-		}
-		if !show {
+		if i != 0 && i != n-1 && s.Note == "" && i%4 != 0 {
 			continue
 		}
-		fmt.Printf("  t=%6.0fs  km=%6.3f  %6.1f km/h  (Limit %6.1f)  %s\n",
-			s.T, s.Km, s.Kmh, s.Limit, s.Note)
+		fmt.Printf("  t=%6.0fs  km=%6.3f  %6.1f km/h  (Limit %6.1f)  %s\n", s.T, s.Km, s.Kmh, s.Limit, s.Note)
 	}
 }
 
@@ -369,24 +267,19 @@ func writePathGeoJSON(path string, tr *sim.Trajectory, signals []signalInfo) err
 	for _, p := range tr.Geom {
 		coords = append(coords, [2]float64{p.Lon, p.Lat})
 	}
-	fc := map[string]any{
-		"type": "FeatureCollection",
-		"features": []map[string]any{
-			{"type": "Feature", "properties": map[string]any{"trip_id": tr.TripID, "route": tr.Route},
-				"geometry": map[string]any{"type": "LineString", "coordinates": coords}},
-		},
+	feats := []map[string]any{
+		{"type": "Feature", "properties": map[string]any{"trip_id": tr.TripID, "route": tr.Route},
+			"geometry": map[string]any{"type": "LineString", "coordinates": coords}},
 	}
-	// signals as points along the path
 	for _, s := range signals {
-		// find point on path at s.DistM
 		p := pointAt(tr, s.DistM)
-		fc["features"] = append(fc["features"].([]map[string]any), map[string]any{
+		feats = append(feats, map[string]any{
 			"type":       "Feature",
 			"properties": map[string]any{"id": s.ID, "kind": s.Kind, "dist_m": s.DistM},
 			"geometry":   map[string]any{"type": "Point", "coordinates": [2]float64{p.Lon, p.Lat}},
 		})
 	}
-	return report.JSON(path, fc)
+	return report.JSON(path, map[string]any{"type": "FeatureCollection", "features": feats})
 }
 
 func pointAt(tr *sim.Trajectory, d float64) geo.Point {
@@ -406,10 +299,7 @@ func pointAt(tr *sim.Trajectory, d float64) geo.Point {
 				return tr.Geom[j]
 			}
 			f := (d - tr.GDist[j]) / seg
-			return geo.Point{
-				Lat: tr.Geom[j].Lat + f*(tr.Geom[j+1].Lat-tr.Geom[j].Lat),
-				Lon: tr.Geom[j].Lon + f*(tr.Geom[j+1].Lon-tr.Geom[j].Lon),
-			}
+			return geo.Point{Lat: tr.Geom[j].Lat + f*(tr.Geom[j+1].Lat-tr.Geom[j].Lat), Lon: tr.Geom[j].Lon + f*(tr.Geom[j+1].Lon-tr.Geom[j].Lon)}
 		}
 	}
 	return tr.Geom[len(tr.Geom)-1]

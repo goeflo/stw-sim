@@ -38,6 +38,7 @@ type Switch struct {
 // Signal is a railway signal.
 type Signal struct {
 	ID   string  `json:"id"`
+	Kind string  `json:"kind,omitempty"` // main / distant / combined
 	Lat  float64 `json:"lat"`
 	Lon  float64 `json:"lon"`
 	Name string  `json:"name,omitempty"`

@@ -113,7 +113,7 @@ func generate(dbPath string) (*control.Model, error) {
 		}
 		for _, s := range c.signals {
 			id := fmt.Sprintf("sig_%d", s.OSMID)
-			m.Signals = append(m.Signals, control.Signal{ID: id, Lat: s.Lat, Lon: s.Lon, Name: s.Name})
+			m.Signals = append(m.Signals, control.Signal{ID: id, Kind: s.Subtype, Lat: s.Lat, Lon: s.Lon, Name: s.Name})
 			area.SignalIDs = append(area.SignalIDs, id)
 		}
 		// routes: one per signal, locking the up-to-3 nearest switches

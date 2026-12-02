@@ -49,13 +49,15 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── simdb/           # Zeitmodell aus der SQLite-Datenbank
 │   ├── engine/          # Dauerhafter Betrieb (Tick-Loop, Snapshots)
 │   ├── control/         # Steuerungsschicht-Demo (Weichen/Signale/Fahrstraßen)
-│   └── signals/         # Signale & Bremsen (Haupt-/Vorsignal)
+│   ├── signals/         # Signale & Bremsen (Haupt-/Vorsignal)
+│   └── interlock/       # Steuerung ↔ Züge (Fahrstraßen geben Züge frei)
 ├── internal/
 │   ├── geo/             # Geo-Helfer (Distanz, BBox)
 │   ├── gtfs/            # GTFS-Parser (Dateien lesen)
 │   ├── osmrail/         # OSM-Gleisgraph + Kürzeste-Wege-Suche
 │   ├── route/           # Snapping + Leg-Cache (Routing-Helfer)
 │   ├── sim/             # Zeitmodell (DataSource, Trajektorien)
+│   ├── drive/           # Fahrdynamik + Signalbeachtung
 │   ├── engine/          # Tick-Loop, Snapshots/Subscribe
 │   ├── control/         # Steuerungsschicht (Weichen/Signale/Fahrstraßen)
 │   ├── store/           # SQLite-Persistenz (Schema, Import, Lesen)
@@ -64,9 +66,8 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── *-report.json                # Ergebnisse der PoCs
 │   ├── control-model.json           # Steuerungsmodell (Bereiche/Fahrstraßen)
 │   ├── signals-report.json          # Signal-/Bremslauf
-│   ├── signals-path.geojson         # Strecke + Signale (GeoJSON)
-│   ├── routing-samples.geojson      # Beispiel-Zugläufe
-│   ├── zeitmodell-snapshot.geojson  # Zugpositionen
+│   ├── interlock-report.json        # Steuerung ↔ Züge
+│   ├── *.geojson                    # Strecken/Zugläufe (GeoJSON)
 │   └── (stw-sim.db – nicht versioniert) # SQLite-Datenbank
 └── docs/                # Ausführliche Dokumentation
     ├── README.md        # Einstieg & Index der Doku
@@ -88,7 +89,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Acht Machbarkeitsnachweise sind umgesetzt:
+Neun Machbarkeitsnachweise sind umgesetzt:
 
 1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
    routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
@@ -119,6 +120,10 @@ Acht Machbarkeitsnachweise sind umgesetzt:
 8. **Signale & Bremsen** ([`cmd/signals`](cmd/signals/main.go)): **Haupt-/
    Vorsignal**, Bremsweg; Züge halten an roten Signalen und bremsen bei
    „Halt erwarten“ ([`docs/signale.md`](docs/signale.md)).
+9. **Steuerung ↔ Züge** ([`cmd/interlock`](cmd/interlock/main.go),
+   [`internal/drive`](internal/drive/drive.go)): Züge beziehen Signalbegriffe
+   aus der Steuerungsschicht; **Fahrstraßen geben Züge frei**
+   ([`docs/steuerung.md`](docs/steuerung.md)).
 
 ## Mitwirken / Dokumentieren
 
