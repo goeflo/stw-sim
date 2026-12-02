@@ -42,6 +42,14 @@ type Calendar struct {
 	ServiceID string
 	StartDate string
 	EndDate   string
+	Weekday   [7]bool // Monday (0) .. Sunday (6)
+}
+
+// CalendarDate is a row of calendar_dates.txt.
+type CalendarDate struct {
+	ServiceID     string
+	Date          string
+	ExceptionType string // 1 = added, 2 = removed
 }
 
 // StopTime is a row of stop_times.txt.
@@ -183,6 +191,41 @@ func ReadCalendars(r io.Reader) ([]Calendar, error) {
 			ServiceID: get(rec, idx, "service_id"),
 			StartDate: get(rec, idx, "start_date"),
 			EndDate:   get(rec, idx, "end_date"),
+			Weekday: [7]bool{
+				get(rec, idx, "monday") == "1",
+				get(rec, idx, "tuesday") == "1",
+				get(rec, idx, "wednesday") == "1",
+				get(rec, idx, "thursday") == "1",
+				get(rec, idx, "friday") == "1",
+				get(rec, idx, "saturday") == "1",
+				get(rec, idx, "sunday") == "1",
+			},
+		})
+	}
+	return out, nil
+}
+
+// ReadCalendarDates parses calendar_dates.txt.
+func ReadCalendarDates(r io.Reader) ([]CalendarDate, error) {
+	cr := newReader(r)
+	head, err := cr.Read()
+	if err != nil {
+		return nil, err
+	}
+	idx := index(head)
+	var out []CalendarDate
+	for {
+		rec, err := cr.Read()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, CalendarDate{
+			ServiceID:     get(rec, idx, "service_id"),
+			Date:          get(rec, idx, "date"),
+			ExceptionType: get(rec, idx, "exception_type"),
 		})
 	}
 	return out, nil

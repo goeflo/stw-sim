@@ -20,6 +20,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/import-poc.md`](docs/import-poc.md) | Machbarkeitsnachweis: OSM-Import für Darmstadt (Gleise/Weichen/Signale → Graph) |
 | [`docs/fahrplandaten.md`](docs/fahrplandaten.md) | Machbarkeitsnachweis: GTFS-Import (Fahrplan) + Zuordnung zum OSM-Graph |
 | [`docs/routing.md`](docs/routing.md) | Machbarkeitsnachweis: GTFS-Fahrten auf dem OSM-Gleisgraph routen |
+| [`docs/zeitmodell.md`](docs/zeitmodell.md) | Machbarkeitsnachweis: Züge nach Fahrplan bewegen (Simulationszeit) |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
@@ -38,16 +39,20 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 ├── cmd/
 │   ├── import/          # PoC: OSM-Import (Gleise/Weichen/Signale → Graph)
 │   ├── gtfs/            # PoC: GTFS-Import (Fahrplan) + OSM-Zuordnung
-│   └── route/           # PoC: GTFS-Fahrten auf dem OSM-Graph routen
+│   ├── route/           # PoC: GTFS-Fahrten auf dem OSM-Graph routen
+│   └── sim/             # PoC: Zeitmodell (Züge nach Fahrplan bewegen)
 ├── internal/
 │   ├── geo/             # Geo-Helfer (Distanz, BBox)
 │   ├── gtfs/            # GTFS-Parser (Dateien lesen)
-│   └── osmrail/         # OSM-Gleisgraph + Kürzeste-Wege-Suche
+│   ├── osmrail/         # OSM-Gleisgraph + Kürzeste-Wege-Suche
+│   └── route/           # Snapping + Leg-Cache (Routing-Helfer)
 ├── data/
-│   ├── darmstadt-report.json        # OSM-Import-Ergebnis
-│   ├── gtfs-darmstadt-report.json   # GTFS-Import-Ergebnis
-│   ├── routing-darmstadt-report.json # Routing-Ergebnis
-│   └── routing-samples.geojson       # Beispiel-Zugläufe (GeoJSON)
+│   ├── darmstadt-report.json          # OSM-Import-Ergebnis
+│   ├── gtfs-darmstadt-report.json     # GTFS-Import-Ergebnis
+│   ├── routing-darmstadt-report.json  # Routing-Ergebnis
+│   ├── routing-samples.geojson        # Beispiel-Zugläufe (GeoJSON)
+│   ├── zeitmodell-darmstadt-report.json # Zeitmodell-Ergebnis
+│   └── zeitmodell-snapshot.geojson    # Zugpositionen (GeoJSON)
 └── docs/                # Ausführliche Dokumentation
     ├── README.md        # Einstieg & Index der Doku
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
@@ -55,6 +60,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
     ├── import-poc.md    # Machbarkeitsnachweis OSM-Import (Darmstadt)
     ├── fahrplandaten.md # Machbarkeitsnachweis GTFS-Import (Fahrplan)
     ├── routing.md       # Machbarkeitsnachweis Routing auf dem OSM-Graph
+    ├── zeitmodell.md    # Machbarkeitsnachweis Zeitmodell (Fahrplan)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
@@ -63,7 +69,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Zwei Machbarkeitsnachweise sind umgesetzt:
+Vier Machbarkeitsnachweise sind umgesetzt:
 
 1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
    routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
@@ -77,6 +83,9 @@ Zwei Machbarkeitsnachweise sind umgesetzt:
    OSM-Gleisgraph (Snapping + Dijkstra). Ergebnis: **100 % der
    innergebietlichen Abschnitte routbar**, Ø 12,98 km/Fahrt
    ([`docs/routing.md`](docs/routing.md)).
+4. **Zeitmodell** ([`cmd/sim`](cmd/sim/main.go)): Züge nach Fahrplan bewegen.
+   Ergebnis: 350 aktive Fahrten/Tag, Spitze **7 Züge um 07:15**, Ø 67 km/h
+   ([`docs/zeitmodell.md`](docs/zeitmodell.md)).
 
 ## Mitwirken / Dokumentieren
 

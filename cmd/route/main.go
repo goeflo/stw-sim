@@ -24,15 +24,10 @@ import (
 	"github.com/goeflo/stw-sim/internal/geo"
 	"github.com/goeflo/stw-sim/internal/gtfs"
 	"github.com/goeflo/stw-sim/internal/osmrail"
+	routing "github.com/goeflo/stw-sim/internal/route"
 )
 
 const defaultBBox = "49.78,8.55,49.96,8.80"
-
-type legResult struct {
-	path   []int64
-	meters float64
-	ok     bool
-}
 
 type tripSample struct {
 	TripID string  `json:"trip_id"`
@@ -248,42 +243,19 @@ func route(g *osmrail.Graph, osmFile, gtfsFile string, box geo.BBox, maxSnap, li
 	}
 	rep.Trips.Touching = len(tripIDs)
 
-	// snap stops to nodes (cached)
-	nodeOf := map[string]int64{}
-	snapDist := map[string]float64{}
-	snappedMax := 0.0
+	// Snap stops to graph nodes and cache legs (via internal/route).
+	rt := routing.New(g, float64(maxSnap))
+	mapped := map[string]bool{}
 	snapStop := func(stopID string) (int64, bool) {
-		if id, ok := nodeOf[stopID]; ok {
-			return id, true
-		}
 		s, ok := stopByID[stopID]
 		if !ok || s.Lat == 0 {
-			nodeOf[stopID] = 0
 			return 0, false
 		}
-		id, d := g.NearestNode(geo.Point{Lat: s.Lat, Lon: s.Lon})
-		if d > float64(maxSnap) {
-			nodeOf[stopID] = 0
-			return 0, false
+		n, ok := rt.Snap(geo.Point{Lat: s.Lat, Lon: s.Lon})
+		if ok {
+			mapped[stopID] = true
 		}
-		nodeOf[stopID] = id
-		snapDist[stopID] = d
-		if d > snappedMax {
-			snappedMax = d
-		}
-		return id, true
-	}
-
-	cache := map[[2]int64]legResult{}
-	routeLeg := func(a, b int64) legResult {
-		key := [2]int64{a, b}
-		if lr, ok := cache[key]; ok {
-			return lr
-		}
-		path, m, ok := g.ShortestPath(a, b)
-		lr := legResult{path: path, meters: m, ok: ok}
-		cache[key] = lr
-		return lr
+		return n, ok
 	}
 
 	totalMeters := 0.0
@@ -324,15 +296,15 @@ func route(g *osmrail.Graph, osmFile, gtfsFile string, box geo.BBox, maxSnap, li
 				failed = true
 				continue
 			}
-			lr := routeLeg(ms[i].node, ms[i+1].node)
-			if !lr.ok {
+			lr, ok := rt.Leg(ms[i].node, ms[i+1].node)
+			if !ok {
 				failed = true
 				continue
 			}
 			rep.Legs.Routed++
-			tripMeters += lr.meters
+			tripMeters += lr.Meters
 			if len(feats) < gjN {
-				for k, nid := range lr.path {
+				for k, nid := range lr.Path {
 					if i > 0 && k == 0 {
 						continue // avoid duplicate join node
 					}
@@ -381,9 +353,9 @@ func route(g *osmrail.Graph, osmFile, gtfsFile string, box geo.BBox, maxSnap, li
 	if routedTrips > 0 {
 		rep.Distance.AvgKM = geo.Round(totalMeters/1000/float64(routedTrips), 2)
 	}
-	rep.DistinctPairs = len(cache)
-	rep.Stops.Mapped = len(snapDist)
-	rep.Stops.SnapMaxM = int(snappedMax)
+	rep.DistinctPairs = rt.LegCount()
+	rep.Stops.Mapped = len(mapped)
+	rep.Stops.SnapMaxM = int(rt.MaxSnapMeters())
 
 	return rep, feats, nil
 }
