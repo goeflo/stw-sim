@@ -58,6 +58,22 @@ Quellen:
 | DELFI GTFS/NeTEx | Fahrpläne (Soll) | regelmäßig | **ja** |
 | DB OpenStation | Bahnhofsinfrastruktur | API | **ja** |
 
+### Datenumfang Deutschland (OSM, Stand 2026-12-02)
+
+OSM-Tag-Zähler für Deutschland (taginfo/Geofabrik):
+
+| Tag | Anzahl | Bedeutung |
+| --- | ---: | --- |
+| `railway=rail` | 227.004 | Gleisstücke (Ways) |
+| `railway=switch` | 127.997 | **Weichen** |
+| `railway=signal` | 207.514 | **Signale** |
+| `railway=signal_box` | 3.042 | **Stellwerke** |
+| `railway=level_crossing` | 59.381 | Bahnübergänge |
+| `railway=station` / `railway=halt` | 4.408 / 4.394 | Bahnhöfe / Haltepunkte |
+
+→ Die Infrastruktur ist in **erheblicher Menge maschinenlesbar** vorhanden.
+Verteilung und Qualität sind aber **regional unterschiedlich** (→ Qualitäts-Gate).
+
 **Deterministisch ableitbar (ohne Handarbeit):**
 
 - Fahrstraßen-/Verschlusslogik aus der Gleis-**Topologie** (Konnektivität +
@@ -259,6 +275,7 @@ Eigenschaften:
 ## Quellen
 
 - Geofabrik Deutschland-Extrakt: https://download.geofabrik.de/europe/germany.html – abgerufen 2026-12-02 (Datei `germany-latest.osm.pbf`, Last-Modified 2026-12-02)
+- taginfo (Deutschland, Geofabrik): https://taginfo.geofabrik.de/europe:germany/ – abgerufen 2026-12-02
 - GTFS für Deutschland: https://gtfs.de/ – abgerufen 2026-12-02
 - OpenData ÖPNV / DELFI: https://opendata-oepnv.de/ – abgerufen 2026-12-02
 - OSM Wiki, `railway=switch`: https://wiki.openstreetmap.org/wiki/DE:Tag:railway%3Dswitch – abgerufen 2026-12-02
