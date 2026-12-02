@@ -10,6 +10,7 @@ Willkommen in der Dokumentation zu **stw-sim** (Thema: StellwerkSim).
 | [datenquellen.md](datenquellen.md) | Datenquellen für Topologie, Stellwerke, Weichen, Signale und Fahrpläne (Region Deutschland) |
 | [import-poc.md](import-poc.md) | Machbarkeitsnachweis: OSM-Import für Darmstadt (`cmd/import`) |
 | [fahrplandaten.md](fahrplandaten.md) | Machbarkeitsnachweis: GTFS-Import (Fahrplan) und Zuordnung zum OSM-Graph |
+| [routing.md](routing.md) | Machbarkeitsnachweis: GTFS-Fahrten auf dem OSM-Gleisgraph routen |
 | [architektur.md](architektur.md) | Zielbild & technische Architektur: Komponenten, Engine, Persistenz, Web-Schicht, Serveraufteilung und offene Entscheidungen |
 | [authentifizierung.md](authentifizierung.md) | Login, Passwort-Hashing, dritter Faktor und E-Mail-Verifizierung des Accounts |
 | [entscheidungen.md](entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen (Decision Log) |

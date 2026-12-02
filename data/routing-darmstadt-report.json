@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-12-02T20:38:15Z",
+  "osm_file": "Darmstadt.osm.pbf",
+  "gtfs_file": "rv_free.zip",
+  "bbox": "49.78,8.55,49.96,8.80",
+  "max_snap_meters": 500,
+  "graph": {
+    "nodes": 10666,
+    "edges": 10850,
+    "largest_component": 10099,
+    "largest_component_pct": 94.7
+  },
+  "stops": {
+    "in_bbox": 31,
+    "mapped": 33,
+    "snap_max_meters": 40
+  },
+  "trips": {
+    "touching_bbox": 1341,
+    "with_area_segment": 1154,
+    "fully_routed": 1154,
+    "partial": 0,
+    "no_area_segment": 187
+  },
+  "legs": {
+    "total": 3449,
+    "routed": 3449,
+    "rate_pct": 100
+  },
+  "distance": {
+    "total_km": 14975.7,
+    "avg_trip_km": 12.98
+  },
+  "distinct_stop_pairs": 33,
+  "samples": [
+    {
+      "trip_id": "102ul",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "1032n",
+      "route": "RB75",
+      "stops": 2,
+      "km": 6.73
+    },
+    {
+      "trip_id": "106j8",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "1073z",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "109xp",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "10cgg",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "10f6f",
+      "route": "RB75",
+      "stops": 2,
+      "km": 6.73
+    },
+    {
+      "trip_id": "10f9q",
+      "route": "RB75",
+      "stops": 2,
+      "km": 6.73
+    },
+    {
+      "trip_id": "10hb5",
+      "route": "RB75",
+      "stops": 5,
+      "km": 18.39
+    },
+    {
+      "trip_id": "10hgx",
+      "route": "RB75",
+      "stops": 5,
+      "km": 18.39
+    },
+    {
+      "trip_id": "10iay",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "10jdm",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    },
+    {
+      "trip_id": "10l61",
+      "route": "RB82",
+      "stops": 5,
+      "km": 12.2
+    },
+    {
+      "trip_id": "10mmo",
+      "route": "RB75",
+      "stops": 2,
+      "km": 6.73
+    },
+    {
+      "trip_id": "10p2r",
+      "route": "S6",
+      "stops": 4,
+      "km": 15.88
+    }
+  ]
+}

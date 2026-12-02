@@ -165,14 +165,14 @@ func analyse(zipPath, source string, box geo.BBox, pbfPath string) (*report, err
 	}
 
 	// feed_info
-	if r, err := member(zr, "feed_info.txt"); err == nil {
+	if r, err := gtfs.Member(zr, "feed_info.txt"); err == nil {
 		rep.FeedInfo = readKV(r)
 		r.Close()
 	}
 
 	// stops
 	var stops []gtfs.Stop
-	if err := withMember(zr, "stops.txt", func(r io.Reader) error {
+	if err := gtfs.WithMember(zr, "stops.txt", func(r io.Reader) error {
 		var e error
 		stops, e = gtfs.ReadStops(r)
 		return e
@@ -195,7 +195,7 @@ func analyse(zipPath, source string, box geo.BBox, pbfPath string) (*report, err
 
 	// routes
 	routeByID := map[string]gtfs.Route{}
-	if err := withMember(zr, "routes.txt", func(r io.Reader) error {
+	if err := gtfs.WithMember(zr, "routes.txt", func(r io.Reader) error {
 		rs, e := gtfs.ReadRoutes(r)
 		if e != nil {
 			return e
@@ -211,14 +211,14 @@ func analyse(zipPath, source string, box geo.BBox, pbfPath string) (*report, err
 
 	// agencies
 	agencyByID := map[string]string{}
-	if r, err := member(zr, "agency.txt"); err == nil {
+	if r, err := gtfs.Member(zr, "agency.txt"); err == nil {
 		agencyByID, _ = gtfs.ReadAgencies(r)
 		r.Close()
 	}
 
 	// trips
 	tripRoute := map[string]string{}
-	if err := withMember(zr, "trips.txt", func(r io.Reader) error {
+	if err := gtfs.WithMember(zr, "trips.txt", func(r io.Reader) error {
 		ts, e := gtfs.ReadTrips(r)
 		if e != nil {
 			return e
@@ -233,7 +233,7 @@ func analyse(zipPath, source string, box geo.BBox, pbfPath string) (*report, err
 	}
 
 	// calendar (service period)
-	if err := withMember(zr, "calendar.txt", func(r io.Reader) error {
+	if err := gtfs.WithMember(zr, "calendar.txt", func(r io.Reader) error {
 		cs, e := gtfs.ReadCalendars(r)
 		if e != nil {
 			return e
@@ -257,7 +257,7 @@ func analyse(zipPath, source string, box geo.BBox, pbfPath string) (*report, err
 	tripInBBox := map[string]bool{}
 	routeInBBox := map[string]bool{}
 	departures := map[string]int{}
-	if err := withMember(zr, "stop_times.txt", func(r io.Reader) error {
+	if err := gtfs.WithMember(zr, "stop_times.txt", func(r io.Reader) error {
 		return gtfs.ForEachStopTime(r, func(st gtfs.StopTime) {
 			if !stopInBBox[st.StopID] {
 				return
@@ -442,24 +442,6 @@ func parseBBox(s string) (geo.BBox, error) {
 		return b, fmt.Errorf("erwartet minLat,minLon,maxLat,maxLon: %w", err)
 	}
 	return b, nil
-}
-
-func member(zr *zip.ReadCloser, name string) (io.ReadCloser, error) {
-	for _, f := range zr.File {
-		if f.Name == name {
-			return f.Open()
-		}
-	}
-	return nil, fmt.Errorf("member %q not found", name)
-}
-
-func withMember(zr *zip.ReadCloser, name string, fn func(io.Reader) error) error {
-	r, err := member(zr, name)
-	if err != nil {
-		return err
-	}
-	defer r.Close()
-	return fn(r)
 }
 
 func readKV(r io.Reader) map[string]string {

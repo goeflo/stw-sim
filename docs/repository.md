@@ -22,6 +22,7 @@ hier dokumentiert wird.
     ├── datenquellen.md  # Datenquellen (Topologie, Signale, Fahrpläne)
     ├── import-poc.md    # Machbarkeitsnachweis OSM-Import (Darmstadt)
     ├── fahrplandaten.md # Machbarkeitsnachweis GTFS-Import (Fahrplan)
+    ├── routing.md       # Machbarkeitsnachweis Routing auf dem OSM-Graph
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen

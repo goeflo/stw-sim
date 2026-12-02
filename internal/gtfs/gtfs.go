@@ -4,7 +4,9 @@
 package gtfs
 
 import (
+	"archive/zip"
 	"encoding/csv"
+	"fmt"
 	"io"
 	"strconv"
 )
@@ -234,4 +236,24 @@ func ReadAgencies(r io.Reader) (map[string]string, error) {
 		out[get(rec, idx, "agency_id")] = get(rec, idx, "agency_name")
 	}
 	return out, nil
+}
+
+// Member opens a file inside a GTFS zip archive.
+func Member(zr *zip.ReadCloser, name string) (io.ReadCloser, error) {
+	for _, f := range zr.File {
+		if f.Name == name {
+			return f.Open()
+		}
+	}
+	return nil, fmt.Errorf("gtfs member %q not found", name)
+}
+
+// WithMember opens a member and passes its reader to fn.
+func WithMember(zr *zip.ReadCloser, name string, fn func(io.Reader) error) error {
+	r, err := Member(zr, name)
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	return fn(r)
 }
