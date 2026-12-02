@@ -1,11 +1,12 @@
 # stw-sim
 
-Dokumentation und Projektunterlagen rund um **StellwerkSim** (STS) – eine
-Simulation klassischer Eisenbahn-Gleisbildstellwerke.
+Neuimplementierung von **StellwerkSim** (STS) – eine Simulation klassischer
+Eisenbahn-Gleisbildstellwerke – mit anderer Technologie: **Go-Backend**,
+**SQLite** und einem **Browser-Frontend**.
 
-Dieses Repository dient als Sammelstelle für Informationen, Recherchen und
-Dokumentation zum Thema. Der Schwerpunkt liegt auf nachvollziehbar
-dokumentierten Inhalten (Quellen, Stand, offene Fragen).
+Das Repository enthält Konzept, Architektur und Dokumentation. Der Schwerpunkt
+liegt auf nachvollziehbar dokumentierten Inhalten (Quellen, Stand, offene
+Fragen).
 
 ## Dokumentation
 
@@ -15,6 +16,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | --- | --- |
 | [`docs/README.md`](docs/README.md) | Einstieg und Übersicht der Dokumentation |
 | [`docs/stellwerksim.md`](docs/stellwerksim.md) | Was ist StellwerkSim? Spielmodi, Regionen, Handbuch, Quellen |
+| [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/repository.md`](docs/repository.md) | Aufbau des Repos, Konventionen zum Dokumentieren, Workflow |
 
 > **Hinweis:** Inhalte, die nur nach Anmeldung sichtbar sind (Profil,
@@ -29,6 +31,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 └── docs/                # Ausführliche Dokumentation
     ├── README.md        # Einstieg & Index der Doku
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
+    ├── architektur.md   # Zielbild & technische Architektur
     └── repository.md    # Repo- und Doku-Konventionen
 ```
 
