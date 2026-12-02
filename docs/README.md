@@ -15,6 +15,7 @@ Willkommen in der Dokumentation zu **stw-sim** (Thema: StellwerkSim).
 | [persistenz.md](persistenz.md) | Persistenz in SQLite: Schema, Import und Simulation aus der Datenbank |
 | [engine.md](engine.md) | Engine: dauerhafter Tick-Loop, Simulationsuhr, Snapshots/Events |
 | [steuerung.md](steuerung.md) | Steuerungsschicht: Weichen, Signale, Fahrstraßen (Verschluss, Übernahme) |
+| [signale.md](signale.md) | Signale & Bremsen: Haupt-/Vorsignal, Bremsweg, Signalverhalten |
 | [architektur.md](architektur.md) | Zielbild & technische Architektur: Komponenten, Engine, Persistenz, Web-Schicht, Serveraufteilung und offene Entscheidungen |
 | [authentifizierung.md](authentifizierung.md) | Login, Passwort-Hashing, dritter Faktor und E-Mail-Verifizierung des Accounts |
 | [entscheidungen.md](entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen (Decision Log) |

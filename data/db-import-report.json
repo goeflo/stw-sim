@@ -12,7 +12,7 @@
     "routes": 1042,
     "trips": 1341,
     "stop_times": 24098,
-    "file_bytes": 4096,
-    "imported_at_unix": 1796244494
+    "file_bytes": 3809280,
+    "imported_at_unix": 1796244975
   }
 }

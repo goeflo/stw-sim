@@ -27,6 +27,7 @@ hier dokumentiert wird.
     ├── persistenz.md    # Persistenz in SQLite
     ├── engine.md        # Engine (dauerhafter Betrieb)
     ├── steuerung.md     # Steuerungsschicht (Weichen/Signale/Fahrstraßen)
+    ├── signale.md       # Signale & Bremsen (Haupt-/Vorsignal)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen

@@ -52,3 +52,27 @@ func ParseBBox(s string) (BBox, error) {
 	}
 	return b, nil
 }
+
+// PointSegDistM returns the distance in metres from p to the segment a–b and
+// the fraction (0..1) of the closest point along the segment.
+func PointSegDistM(p, a, b Point) (float64, float64) {
+	latM := 110540.0
+	lonM := 111320.0 * math.Cos(p.Lat*math.Pi/180)
+	ax := (a.Lon - p.Lon) * lonM
+	ay := (a.Lat - p.Lat) * latM
+	bx := (b.Lon - p.Lon) * lonM
+	by := (b.Lat - p.Lat) * latM
+	dx := bx - ax
+	dy := by - ay
+	den := dx*dx + dy*dy
+	var t float64
+	if den > 1e-9 {
+		t = -(ax*dx + ay*dy) / den
+		if t < 0 {
+			t = 0
+		} else if t > 1 {
+			t = 1
+		}
+	}
+	return math.Hypot(ax+t*dx, ay+t*dy), t
+}

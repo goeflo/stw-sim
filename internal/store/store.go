@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS rail_nodes (id INTEGER PRIMARY KEY, lat REAL NOT NULL
 CREATE TABLE IF NOT EXISTS rail_edges (from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, meters REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_rail_edges_from ON rail_edges(from_id);
 
-CREATE TABLE IF NOT EXISTS elements (osm_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, lat REAL, lon REAL, name TEXT);
+CREATE TABLE IF NOT EXISTS elements (osm_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, lat REAL, lon REAL, name TEXT, subtype TEXT);
 CREATE INDEX IF NOT EXISTS idx_elements_kind ON elements(kind);
 
 CREATE TABLE IF NOT EXISTS stops (stop_id TEXT PRIMARY KEY, name TEXT, lat REAL, lon REAL, parent TEXT);
@@ -87,6 +87,33 @@ CREATE TABLE IF NOT EXISTS stop_times (trip_id TEXT, seq INTEGER, stop_id TEXT, 
 CREATE INDEX IF NOT EXISTS idx_stop_times_trip ON stop_times(trip_id);
 `
 	_, err := db.Exec(schema)
+	if err != nil {
+		return err
+	}
+	return db.ensureColumn("elements", "subtype", "TEXT")
+}
+
+// ensureColumn adds a column to a table if it does not exist yet (simple
+// forward migration for early PoCs).
+func (db *DB) ensureColumn(table, col, def string) error {
+	rows, err := db.Query(`PRAGMA table_info(` + table + `)`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid int
+		var name, ctype string
+		var notnull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
+			return err
+		}
+		if name == col {
+			return nil
+		}
+	}
+	_, err = db.Exec(`ALTER TABLE ` + table + ` ADD COLUMN ` + col + ` ` + def)
 	return err
 }
 
@@ -228,11 +255,25 @@ func (db *DB) importGraph(pbf string) error {
 }
 
 type osmElement struct {
-	id   int64
-	kind string
-	lat  float64
-	lon  float64
-	name string
+	id      int64
+	kind    string
+	lat     float64
+	lon     float64
+	name    string
+	subtype string
+}
+
+// classifySignal returns the OSM signal sub-type (main/distant/combined).
+func classifySignal(tags osm.Tags) string {
+	switch {
+	case tags.Find("railway:signal:main") != "":
+		return "main"
+	case tags.Find("railway:signal:distant") != "":
+		return "distant"
+	case tags.Find("railway:signal:combined") != "":
+		return "combined"
+	}
+	return ""
 }
 
 func (db *DB) importElements(pbf string) error {
@@ -248,13 +289,13 @@ func (db *DB) importElements(pbf string) error {
 	if _, err := tx.Exec(`DELETE FROM elements;`); err != nil {
 		return err
 	}
-	st, err := tx.Prepare(`INSERT INTO elements(osm_id,kind,lat,lon,name) VALUES(?,?,?,?,?)`)
+	st, err := tx.Prepare(`INSERT INTO elements(osm_id,kind,lat,lon,name,subtype) VALUES(?,?,?,?,?,?)`)
 	if err != nil {
 		return err
 	}
 	defer st.Close()
 	for _, e := range els {
-		if _, err := st.Exec(e.id, e.kind, e.lat, e.lon, e.name); err != nil {
+		if _, err := st.Exec(e.id, e.kind, e.lat, e.lon, e.name, e.subtype); err != nil {
 			return err
 		}
 	}
@@ -278,7 +319,11 @@ func scanElements(pbf string) ([]osmElement, error) {
 		r := o.Tags.Find("railway")
 		switch r {
 		case "switch", "signal", "signal_box", "station", "halt", "level_crossing":
-			out = append(out, osmElement{int64(o.ID), r, o.Lat, o.Lon, o.Tags.Find("name")})
+			sub := ""
+			if r == "signal" {
+				sub = classifySignal(o.Tags)
+			}
+			out = append(out, osmElement{int64(o.ID), r, o.Lat, o.Lon, o.Tags.Find("name"), sub})
 		}
 	}
 	return out, sc.Err()
@@ -507,16 +552,17 @@ func (db *DB) Graph() (*osmrail.Graph, error) {
 
 // Element is an OSM railway element (switch, signal, station, ...).
 type Element struct {
-	OSMID int64
-	Kind  string
-	Lat   float64
-	Lon   float64
-	Name  string
+	OSMID   int64
+	Kind    string
+	Lat     float64
+	Lon     float64
+	Name    string
+	Subtype string
 }
 
 // Elements returns all OSM elements.
 func (db *DB) Elements() ([]Element, error) {
-	rows, err := db.Query(`SELECT osm_id,kind,lat,lon,name FROM elements`)
+	rows, err := db.Query(`SELECT osm_id,kind,lat,lon,name,subtype FROM elements`)
 	if err != nil {
 		return nil, err
 	}
@@ -524,11 +570,11 @@ func (db *DB) Elements() ([]Element, error) {
 	var out []Element
 	for rows.Next() {
 		var e Element
-		var name sql.NullString
-		if err := rows.Scan(&e.OSMID, &e.Kind, &e.Lat, &e.Lon, &name); err != nil {
+		var name, sub sql.NullString
+		if err := rows.Scan(&e.OSMID, &e.Kind, &e.Lat, &e.Lon, &name, &sub); err != nil {
 			return nil, err
 		}
-		e.Name = name.String
+		e.Name, e.Subtype = name.String, sub.String
 		out = append(out, e)
 	}
 	return out, rows.Err()

@@ -24,6 +24,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/persistenz.md`](docs/persistenz.md) | Persistenz in SQLite: Schema, Import, Simulation aus der Datenbank |
 | [`docs/engine.md`](docs/engine.md) | Engine: dauerhafter Tick-Loop, Simulationsuhr, Snapshots/Events |
 | [`docs/steuerung.md`](docs/steuerung.md) | Steuerungsschicht: Weichen, Signale, Fahrstraßen (Verschluss, Übernahme) |
+| [`docs/signale.md`](docs/signale.md) | Signale & Bremsen: Haupt-/Vorsignal, Bremsweg, Signalverhalten |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
@@ -47,7 +48,8 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── dbimport/        # Import OSM + GTFS -> SQLite
 │   ├── simdb/           # Zeitmodell aus der SQLite-Datenbank
 │   ├── engine/          # Dauerhafter Betrieb (Tick-Loop, Snapshots)
-│   └── control/         # Steuerungsschicht-Demo (Weichen/Signale/Fahrstraßen)
+│   ├── control/         # Steuerungsschicht-Demo (Weichen/Signale/Fahrstraßen)
+│   └── signals/         # Signale & Bremsen (Haupt-/Vorsignal)
 ├── internal/
 │   ├── geo/             # Geo-Helfer (Distanz, BBox)
 │   ├── gtfs/            # GTFS-Parser (Dateien lesen)
@@ -61,6 +63,8 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 ├── data/
 │   ├── *-report.json                # Ergebnisse der PoCs
 │   ├── control-model.json           # Steuerungsmodell (Bereiche/Fahrstraßen)
+│   ├── signals-report.json          # Signal-/Bremslauf
+│   ├── signals-path.geojson         # Strecke + Signale (GeoJSON)
 │   ├── routing-samples.geojson      # Beispiel-Zugläufe
 │   ├── zeitmodell-snapshot.geojson  # Zugpositionen
 │   └── (stw-sim.db – nicht versioniert) # SQLite-Datenbank
@@ -75,6 +79,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
     ├── persistenz.md    # Persistenz in SQLite
     ├── engine.md        # Engine (dauerhafter Betrieb)
     ├── steuerung.md     # Steuerungsschicht (Weichen/Signale/Fahrstraßen)
+    ├── signale.md       # Signale & Bremsen (Haupt-/Vorsignal)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
@@ -83,7 +88,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Sieben Machbarkeitsnachweise sind umgesetzt:
+Acht Machbarkeitsnachweise sind umgesetzt:
 
 1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
    routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
@@ -111,6 +116,9 @@ Sieben Machbarkeitsnachweise sind umgesetzt:
    [`internal/control`](internal/control/control.go)): Weichen, Signale,
    Fahrstraßen als Kommandos mit **Verschluss/Sicherheit** und
    **Spieler-Übernahme**, inkl. Tests ([`docs/steuerung.md`](docs/steuerung.md)).
+8. **Signale & Bremsen** ([`cmd/signals`](cmd/signals/main.go)): **Haupt-/
+   Vorsignal**, Bremsweg; Züge halten an roten Signalen und bremsen bei
+   „Halt erwarten“ ([`docs/signale.md`](docs/signale.md)).
 
 ## Mitwirken / Dokumentieren
 
