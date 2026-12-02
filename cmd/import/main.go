@@ -16,7 +16,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -25,16 +24,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/goeflo/stw-sim/internal/geo"
 	"github.com/paulmach/osm"
 	"github.com/paulmach/osm/osmpbf"
 )
 
 const defaultURL = "https://download.bbbike.org/osm/bbbike/Darmstadt/Darmstadt.osm.pbf"
-
-type latlon struct {
-	Lat float64
-	Lon float64
-}
 
 // entity is a lightweight, serialisable OSM element for the report.
 type entity struct {
@@ -170,7 +165,7 @@ func analyse(path, source string) (*report, error) {
 	scanner := osmpbf.New(context.Background(), f, runtime.NumCPU())
 	defer scanner.Close()
 
-	coords := make(map[int64]latlon)      // all node coords
+	coords := make(map[int64]geo.Point)   // all node coords
 	railwardNodes := make(map[int64]bool) // node ids part of a rail way
 	railWays := make([][]int64, 0, 4096)  // node id sequences of "rail" ways
 	switchNodes := make(map[int64]bool)   // railway=switch
@@ -187,7 +182,7 @@ func analyse(path, source string) (*report, error) {
 	for scanner.Scan() {
 		switch o := scanner.Object().(type) {
 		case *osm.Node:
-			coords[int64(o.ID)] = latlon{o.Lat, o.Lon}
+			coords[int64(o.ID)] = geo.Point{Lat: o.Lat, Lon: o.Lon}
 			if r := o.Tags.Find("railway"); r != "" {
 				name := o.Tags.Find("name")
 				switch r {
@@ -266,13 +261,13 @@ func analyse(path, source string) (*report, error) {
 			pa, okA := coords[a]
 			pb, okB := coords[b]
 			if okA && okB {
-				trackMeters += haversine(pa, pb)
+				trackMeters += geo.Haversine(pa, pb)
 			}
 			dsu.union(a, b)
 			edges++
 		}
 	}
-	rep.TrackKm = round(trackMeters/1000, 1)
+	rep.TrackKm = geo.Round(trackMeters/1000, 1)
 	rep.Graph.Nodes = len(nodeSet)
 	rep.Graph.Edges = edges
 
@@ -288,7 +283,7 @@ func analyse(path, source string) (*report, error) {
 	rep.Graph.Components = len(roots)
 	rep.Graph.Largest = largest
 	if len(nodeSet) > 0 {
-		rep.Graph.LargestPct = round(float64(largest)/float64(len(nodeSet))*100, 1)
+		rep.Graph.LargestPct = geo.Round(float64(largest)/float64(len(nodeSet))*100, 1)
 	}
 
 	// Quality: how many switches/signals sit on a mapped rail node.
@@ -307,8 +302,8 @@ func analyse(path, source string) (*report, error) {
 	}
 	rep.Quality.SignalsOnGraph = onGraph
 	if rep.TrackKm > 0 {
-		rep.Quality.SwitchDensity = round(float64(rep.Counts.Switches)/rep.TrackKm*100, 1)
-		rep.Quality.SignalDensity = round(float64(rep.Counts.Signals)/rep.TrackKm*100, 1)
+		rep.Quality.SwitchDensity = geo.Round(float64(rep.Counts.Switches)/rep.TrackKm*100, 1)
+		rep.Quality.SignalDensity = geo.Round(float64(rep.Counts.Signals)/rep.TrackKm*100, 1)
 	}
 
 	sort.Slice(stations, func(i, j int) bool { return stations[i].Name < stations[j].Name })
@@ -358,23 +353,6 @@ func sampleNames(es []entity, n int) []string {
 }
 
 // --- helpers ---
-
-func haversine(a, b latlon) float64 {
-	const r = 6371000.0
-	rad := math.Pi / 180
-	dLat := (b.Lat - a.Lat) * rad
-	dLon := (b.Lon - a.Lon) * rad
-	la1 := a.Lat * rad
-	la2 := b.Lat * rad
-	h := math.Sin(dLat/2)*math.Sin(dLat/2) +
-		math.Cos(la1)*math.Cos(la2)*math.Sin(dLon/2)*math.Sin(dLon/2)
-	return 2 * r * math.Asin(math.Sqrt(h))
-}
-
-func round(v float64, decimals int) float64 {
-	p := math.Pow(10, float64(decimals))
-	return math.Round(v*p) / p
-}
 
 type dsu struct{ parent map[int64]int64 }
 

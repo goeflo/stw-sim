@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-12-02T20:32:56Z",
+  "source": "https://download.gtfs.de/germany/rv_free/latest.zip",
+  "feed_info": {
+    "feed_contact_email": "info@gtfs.de",
+    "feed_contact_url": "https://gtfs.de",
+    "feed_lang": "de",
+    "feed_publisher_name": "gtfs.de - GTFS für Deutschland, Daten bereitgestellt von DELFI e.V.",
+    "feed_publisher_url": "http://gtfs.de",
+    "feed_version": "latest-rv-free"
+  },
+  "service_from": "20261128",
+  "service_to": "20261228",
+  "bbox": "49.78,8.55,49.96,8.80",
+  "counts": {
+    "stops_total": 17493,
+    "stops_in_bbox": 31,
+    "routes_total": 1042,
+    "routes_in_bbox": 12,
+    "trips_total": 139941,
+    "trips_in_bbox": 1341
+  },
+  "agencies_in_bbox": [
+    "800528 DB Regio AG Mitte Region Hessen",
+    "800574 DB Regio AG Mitte Region Hessen",
+    "Flixtrain",
+    "Hessische Landesbahn",
+    "VIAS Rail GmbH",
+    "ÖBB"
+  ],
+  "top_stops_by_departures": [
+    {
+      "name": "Darmstadt Hbf",
+      "departures": 1202
+    },
+    {
+      "name": "Darmstadt-Arheilgen",
+      "departures": 435
+    },
+    {
+      "name": "Darmstadt-Wixhausen",
+      "departures": 435
+    },
+    {
+      "name": "Erzhausen",
+      "departures": 435
+    },
+    {
+      "name": "Darmstadt Nord",
+      "departures": 335
+    },
+    {
+      "name": "Darmstadt Süd",
+      "departures": 312
+    },
+    {
+      "name": "Darmstadt-Eberstadt",
+      "departures": 312
+    },
+    {
+      "name": "Weiterstadt",
+      "departures": 213
+    },
+    {
+      "name": "Darmstadt Ost",
+      "departures": 175
+    },
+    {
+      "name": "Ober Ramstadt",
+      "departures": 175
+    },
+    {
+      "name": "Darmstadt-Kranichstein",
+      "departures": 160
+    },
+    {
+      "name": "Messel",
+      "departures": 158
+    },
+    {
+      "name": "Darmstadt TU-Lichtwiese",
+      "departures": 143
+    },
+    {
+      "name": "Mühltal",
+      "departures": 139
+    },
+    {
+      "name": "Pfungstadt",
+      "departures": 121
+    }
+  ],
+  "osm_match": {
+    "osm_file": "Darmstadt.osm.pbf",
+    "stops_total": 31,
+    "distance_buckets": {
+      "\u003c=100m": 5,
+      "\u003c=200m": 1,
+      "\u003c=25m": 21,
+      "\u003c=500m": 0,
+      "\u003c=50m": 4,
+      "\u003e500m": 0
+    }
+  }
+}

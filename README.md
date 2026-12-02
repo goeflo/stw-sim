@@ -18,6 +18,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/stellwerksim.md`](docs/stellwerksim.md) | Was ist StellwerkSim? Spielmodi, Regionen, Handbuch, Quellen |
 | [`docs/datenquellen.md`](docs/datenquellen.md) | Woher kommen Topologie, Weichen, Signale und Fahrpläne (Region Deutschland)? |
 | [`docs/import-poc.md`](docs/import-poc.md) | Machbarkeitsnachweis: OSM-Import für Darmstadt (Gleise/Weichen/Signale → Graph) |
+| [`docs/fahrplandaten.md`](docs/fahrplandaten.md) | Machbarkeitsnachweis: GTFS-Import (Fahrplan) + Zuordnung zum OSM-Graph |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
@@ -34,14 +35,20 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 ├── README.md            # Diese Datei – Projektüberblick
 ├── go.mod / go.sum      # Go-Modul
 ├── cmd/
-│   └── import/          # PoC: OSM-Import (Gleise/Weichen/Signale → Graph)
+│   ├── import/          # PoC: OSM-Import (Gleise/Weichen/Signale → Graph)
+│   └── gtfs/            # PoC: GTFS-Import (Fahrplan) + OSM-Zuordnung
+├── internal/
+│   ├── geo/             # Geo-Helfer (Distanz, BBox)
+│   └── gtfs/            # GTFS-Parser (Dateien lesen)
 ├── data/
-│   └── darmstadt-report.json  # Beispiel-Ergebnis des Imports
+│   ├── darmstadt-report.json       # OSM-Import-Ergebnis
+│   └── gtfs-darmstadt-report.json  # GTFS-Import-Ergebnis
 └── docs/                # Ausführliche Dokumentation
     ├── README.md        # Einstieg & Index der Doku
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
     ├── datenquellen.md  # Datenquellen (Topologie, Signale, Fahrpläne)
     ├── import-poc.md    # Machbarkeitsnachweis OSM-Import (Darmstadt)
+    ├── fahrplandaten.md # Machbarkeitsnachweis GTFS-Import (Fahrplan)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
@@ -50,11 +57,16 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Der erste Machbarkeitsnachweis ist umgesetzt: Der OSM-Importer
-[`cmd/import`](cmd/import/main.go) zieht einen **Darmstadt-Extrakt** und baut
-einen routbaren Graphen (vgl. [`docs/import-poc.md`](docs/import-poc.md)).
-Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen, 1.317 Signale, größte
-Graphkomponente 94,7 %.
+Zwei Machbarkeitsnachweise sind umgesetzt:
+
+1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
+   routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
+   1.317 Signale, größte Graphkomponente 94,7 %
+   ([`docs/import-poc.md`](docs/import-poc.md)).
+2. **GTFS-Import** ([`cmd/gtfs`](cmd/gtfs/main.go)): Fahrplan-Feed → Halte/
+   Linien/Fahrten, verknüpft mit dem OSM-Graph. Ergebnis: 1.341 Fahrten im
+   Gebiet, 30/31 Halte ≤ 100 m am Gleis
+   ([`docs/fahrplandaten.md`](docs/fahrplandaten.md)).
 
 ## Mitwirken / Dokumentieren
 
