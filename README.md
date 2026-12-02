@@ -19,6 +19,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/datenquellen.md`](docs/datenquellen.md) | Woher kommen Topologie, Weichen, Signale und Fahrpläne (Region Deutschland)? |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
+| [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
 | [`docs/repository.md`](docs/repository.md) | Aufbau des Repos, Konventionen zum Dokumentieren, Workflow |
 
 > **Hinweis:** Inhalte, die nur nach Anmeldung sichtbar sind (Profil,
@@ -36,6 +37,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
     ├── datenquellen.md  # Datenquellen (Topologie, Signale, Fahrpläne)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
+    ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
     └── repository.md    # Repo- und Doku-Konventionen
 ```
 

@@ -22,6 +22,7 @@ hier dokumentiert wird.
     ├── datenquellen.md  # Datenquellen (Topologie, Signale, Fahrpläne)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
+    ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
     └── repository.md    # Diese Datei
 ```
 

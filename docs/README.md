@@ -10,6 +10,7 @@ Willkommen in der Dokumentation zu **stw-sim** (Thema: StellwerkSim).
 | [datenquellen.md](datenquellen.md) | Datenquellen für Topologie, Stellwerke, Weichen, Signale und Fahrpläne (Region Deutschland) |
 | [architektur.md](architektur.md) | Zielbild & technische Architektur: Komponenten, Engine, Persistenz, Web-Schicht, Serveraufteilung und offene Entscheidungen |
 | [authentifizierung.md](authentifizierung.md) | Login, Passwort-Hashing, dritter Faktor und E-Mail-Verifizierung des Accounts |
+| [entscheidungen.md](entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen (Decision Log) |
 | [repository.md](repository.md) | Aufbau des Repositories, Konventionen zum Dokumentieren und Git-Workflow |
 
 ## Wie diese Doku aufgebaut ist

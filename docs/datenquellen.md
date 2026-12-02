@@ -258,8 +258,8 @@ Eigenschaften:
 
 ## Offene Fragen
 
-- [ ] Genauigkeitsziel: möglichst **real** (reale Gleise/Signale) oder
-      **vereinfacht/fiktiv**? (Grundsatzentscheidung!)
+- [x] Genauigkeitsziel: **realitätsnah, wo die Daten gut sind** (automatisches
+      Scope-Gate) – siehe [Entscheidung D7](entscheidungen.md#d7-genauigkeitsziel-realitätsnah-wo-daten-gut-sind).
 - [ ] Schwellenwerte für das **Qualitäts-Gate** festlegen (Abdeckung, Dichte).
 - [ ] Welche Gebiete erfüllen die Schwelle? (automatischer Scope)
 - [ ] Wie wird **Fahrstraßen-/Verschlusslogik** modelliert? OSM liefert nur

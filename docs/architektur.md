@@ -5,7 +5,9 @@ Diese Seite beschreibt das Zielbild und die technische Architektur einer
 Go-Backend, SQLite als Datenbank, Frontend im Browser.
 
 > Status: Entwurf (Stand 2026-12-02). Einzelne Punkte sind noch offen und
-> unter [Offene Entscheidungen](#offene-entscheidungen) gesammelt.
+> unter [Offene Entscheidungen](#offene-entscheidungen) gesammelt. Bereits
+> getroffene Grundsatzentscheidungen: siehe
+> [entscheidungen.md](entscheidungen.md).
 
 ## Zielbild
 
