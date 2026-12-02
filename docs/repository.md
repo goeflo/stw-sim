@@ -20,6 +20,7 @@ hier dokumentiert wird.
     ├── README.md        # Einstieg & Index der Dokumentation
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
     ├── datenquellen.md  # Datenquellen (Topologie, Signale, Fahrpläne)
+    ├── import-poc.md    # Machbarkeitsnachweis OSM-Import (Darmstadt)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen

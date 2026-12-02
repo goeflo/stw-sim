@@ -1,0 +1,8 @@
+# Temporäre Daten / Rohdaten (nicht versionieren)
+/data/raw/
+*.osm.pbf
+*.osm.pbf.part
+
+# Gebaute Binaries
+/import
+/stwsim

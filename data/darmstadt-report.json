@@ -1,0 +1,213 @@
+{
+  "generated_at": "2026-12-02T20:26:55Z",
+  "source": "https://download.bbbike.org/osm/bbbike/Darmstadt/Darmstadt.osm.pbf",
+  "input_file": "Darmstadt.osm.pbf",
+  "counts": {
+    "rail_ways": 1501,
+    "light_rail_ways": 0,
+    "subway_ways": 0,
+    "tram_ways": 450,
+    "switches": 848,
+    "signals": 1317,
+    "signal_boxes": 11,
+    "stations": 25,
+    "halts": 14,
+    "level_crossings": 340
+  },
+  "track_km": 461.8,
+  "graph": {
+    "nodes": 10666,
+    "edges": 10850,
+    "components": 26,
+    "largest_component_nodes": 10099,
+    "largest_component_pct": 94.7
+  },
+  "quality": {
+    "switches_on_graph": 659,
+    "signals_on_graph": 1175,
+    "switches_per_100km": 183.6,
+    "signals_per_100km": 285.2
+  },
+  "stations": [
+    {
+      "id": 17658613,
+      "type": "station",
+      "name": "Bickenbach (Bergstraße)"
+    },
+    {
+      "id": 5964652363,
+      "type": "station",
+      "name": "Biebesheim"
+    },
+    {
+      "id": 3175310444,
+      "type": "station",
+      "name": "Darmstadt Hauptbahnhof"
+    },
+    {
+      "id": 2476435975,
+      "type": "station",
+      "name": "Darmstadt Nord"
+    },
+    {
+      "id": 3175310445,
+      "type": "station",
+      "name": "Darmstadt Ost"
+    },
+    {
+      "id": 224846063,
+      "type": "station",
+      "name": "Darmstadt-Arheilgen"
+    },
+    {
+      "id": 17658611,
+      "type": "station",
+      "name": "Darmstadt-Eberstadt"
+    },
+    {
+      "id": 253212060,
+      "type": "station",
+      "name": "Darmstadt-Kranichstein"
+    },
+    {
+      "id": 1629097568,
+      "type": "station",
+      "name": "Dieburg"
+    },
+    {
+      "id": 8140104471,
+      "type": "station",
+      "name": "Dreieich-Götzenhain"
+    },
+    {
+      "id": 32922440,
+      "type": "station",
+      "name": "Dreieich-Offenthal"
+    },
+    {
+      "id": 30729855,
+      "type": "station",
+      "name": "Gernsheim"
+    },
+    {
+      "id": 35989258,
+      "type": "station",
+      "name": "Groß Gerau"
+    },
+    {
+      "id": 25627273,
+      "type": "station",
+      "name": "Groß Gerau-Dornberg"
+    },
+    {
+      "id": 981494588,
+      "type": "station",
+      "name": "Langen (Hess)"
+    },
+    {
+      "id": 3193913389,
+      "type": "station",
+      "name": "Messel"
+    },
+    {
+      "id": 148594038,
+      "type": "station",
+      "name": "Mörfelden"
+    },
+    {
+      "id": 90603790,
+      "type": "station",
+      "name": "Nauheim"
+    },
+    {
+      "id": 141307127,
+      "type": "station",
+      "name": "Ober-Ramstadt"
+    },
+    {
+      "id": 242554992,
+      "type": "station",
+      "name": "Reinheim (Odenwald)"
+    },
+    {
+      "id": 30343549,
+      "type": "station",
+      "name": "Riedstadt-Goddelau"
+    },
+    {
+      "id": 34916806,
+      "type": "station",
+      "name": "Rödermark-Ober Roden"
+    },
+    {
+      "id": 6712013022,
+      "type": "station",
+      "name": "Rödermark-Urberach"
+    },
+    {
+      "id": 82641646,
+      "type": "station",
+      "name": "Weiterstadt"
+    },
+    {
+      "id": 424227276,
+      "type": "station",
+      "name": "Zwingenberg (Bergstr)"
+    }
+  ],
+  "signal_boxes": [
+    {
+      "id": 166974431,
+      "type": "signal_box"
+    },
+    {
+      "id": 194859396,
+      "type": "signal_box"
+    },
+    {
+      "id": 390179973,
+      "type": "signal_box",
+      "name": "Bickenbach (Bergstr) ESTW-A"
+    },
+    {
+      "id": 390179975,
+      "type": "signal_box",
+      "name": "Darmstadt-Eberstadt ESTW-UZ"
+    },
+    {
+      "id": 1298128095,
+      "type": "signal_box",
+      "name": "Gernsheim ESTW-Z"
+    },
+    {
+      "id": 195504255,
+      "type": "signal_box",
+      "name": "Groß Gerau Gf"
+    },
+    {
+      "id": 1307928105,
+      "type": "signal_box",
+      "name": "Groß Gerau-Dornberg ESTW-A"
+    },
+    {
+      "id": 39774022,
+      "type": "signal_box",
+      "name": "Langen (Hess)"
+    },
+    {
+      "id": 1075101482,
+      "type": "signal_box",
+      "name": "Nauheim (b Groß Gerau)"
+    },
+    {
+      "id": 1343000858,
+      "type": "signal_box",
+      "name": "Riedstadt-Goddelau ESTW-A"
+    },
+    {
+      "id": 95359771,
+      "type": "signal_box",
+      "name": "Stellwerk Darmstadt-Arheilgen"
+    }
+  ]
+}

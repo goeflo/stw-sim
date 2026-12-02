@@ -74,6 +74,10 @@ OSM-Tag-Zähler für Deutschland (taginfo/Geofabrik):
 → Die Infrastruktur ist in **erheblicher Menge maschinenlesbar** vorhanden.
 Verteilung und Qualität sind aber **regional unterschiedlich** (→ Qualitäts-Gate).
 
+> **Empirisch bestätigt:** Ein Prototyp-Import für **Darmstadt** (siehe
+> [import-poc.md](import-poc.md)) fand 848 Weichen, 1.317 Signale und ein zu
+> 94,7 % zusammenhängendes Gleisnetz – die Pipeline ist tragfähig.
+
 **Deterministisch ableitbar (ohne Handarbeit):**
 
 - Fahrstraßen-/Verschlusslogik aus der Gleis-**Topologie** (Konnektivität +
