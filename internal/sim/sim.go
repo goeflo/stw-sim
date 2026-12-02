@@ -36,6 +36,274 @@ type Options struct {
 	BinSize int // seconds
 }
 
+// StopTime is a scheduled stop of a train.
+type StopTime struct {
+	StopID string
+	Arr    int
+	Dep    int
+}
+
+// Trajectory is a routed trip: geometry plus scheduled stop times.
+type Trajectory struct {
+	TripID   string
+	Route    string
+	Times    []StopTime
+	D        []float64 // cumulative metres at each stop
+	Geom     []geo.Point
+	GDist    []float64 // cumulative metres at each geometry vertex
+	KM       float64
+	FirstDep int
+	LastArr  int
+}
+
+// CumAt returns the travelled distance (metres) at time t (seconds).
+func (tr *Trajectory) CumAt(t int) float64 {
+	n := len(tr.Times)
+	if n == 0 {
+		return 0
+	}
+	if t <= tr.Times[0].Dep {
+		return tr.D[0]
+	}
+	if t >= tr.Times[n-1].Arr {
+		return tr.D[n-1]
+	}
+	for i := 0; i+1 < n; i++ {
+		if t < tr.Times[i+1].Arr {
+			if t <= tr.Times[i].Dep {
+				return tr.D[i]
+			}
+			dur := tr.Times[i+1].Arr - tr.Times[i].Dep
+			if dur <= 0 {
+				return tr.D[i+1]
+			}
+			frac := float64(t-tr.Times[i].Dep) / float64(dur)
+			return tr.D[i] + frac*(tr.D[i+1]-tr.D[i])
+		}
+	}
+	return tr.D[n-1]
+}
+
+// Pos returns the position at travelled distance d (metres).
+func (tr *Trajectory) Pos(d float64) geo.Point {
+	g := tr.Geom
+	if len(g) == 0 {
+		return geo.Point{}
+	}
+	if d <= 0 {
+		return g[0]
+	}
+	if d >= tr.GDist[len(tr.GDist)-1] {
+		return g[len(g)-1]
+	}
+	for j := 0; j+1 < len(tr.GDist); j++ {
+		if d <= tr.GDist[j+1] {
+			seg := tr.GDist[j+1] - tr.GDist[j]
+			if seg <= 0 {
+				return g[j]
+			}
+			f := (d - tr.GDist[j]) / seg
+			return geo.Point{
+				Lat: g[j].Lat + f*(g[j+1].Lat-g[j].Lat),
+				Lon: g[j].Lon + f*(g[j+1].Lon-g[j].Lon),
+			}
+		}
+	}
+	return g[len(g)-1]
+}
+
+// SpeedAt returns the scheduled speed (km/h) of the segment containing t.
+func (tr *Trajectory) SpeedAt(t int) float64 {
+	n := len(tr.Times)
+	for i := 0; i+1 < n; i++ {
+		if t >= tr.Times[i].Dep && t <= tr.Times[i+1].Arr {
+			dur := tr.Times[i+1].Arr - tr.Times[i].Dep
+			if dur <= 0 {
+				return 0
+			}
+			return (tr.D[i+1] - tr.D[i]) / float64(dur) * 3.6
+		}
+	}
+	return 0
+}
+
+// Active reports whether the train is running at time t.
+func (tr *Trajectory) Active(t int) bool { return tr.FirstDep <= t && t <= tr.LastArr }
+
+// BuildStats summarises the trajectory build.
+type BuildStats struct {
+	StopsInBBox   int
+	TripsTouching int
+	TripsActive   int
+	Routed        int
+	NoSegment     int
+	Skipped       int
+}
+
+// Build loads the data source and routes all active trips of the given date.
+func Build(ds DataSource, opts Options) ([]Trajectory, BuildStats, error) {
+	var st BuildStats
+	g, err := ds.Graph()
+	if err != nil {
+		return nil, st, err
+	}
+	stops, err := ds.Stops()
+	if err != nil {
+		return nil, st, err
+	}
+	routes, err := ds.Routes()
+	if err != nil {
+		return nil, st, err
+	}
+	trips, err := ds.Trips()
+	if err != nil {
+		return nil, st, err
+	}
+	calendars, err := ds.Calendars()
+	if err != nil {
+		return nil, st, err
+	}
+	calDates, err := ds.CalendarDates()
+	if err != nil {
+		return nil, st, err
+	}
+
+	stopByID := make(map[string]gtfs.Stop, len(stops))
+	stopInBBox := map[string]bool{}
+	for _, s := range stops {
+		stopByID[s.ID] = s
+		if s.Lat != 0 && opts.BBox.Contains(geo.Point{Lat: s.Lat, Lon: s.Lon}) {
+			stopInBBox[s.ID] = true
+		}
+	}
+	st.StopsInBBox = len(stopInBBox)
+
+	routeName := map[string]string{}
+	for _, rt := range routes {
+		n := rt.ShortName
+		if n == "" {
+			n = rt.LongName
+		}
+		routeName[rt.ID] = n
+	}
+	tripService := map[string]string{}
+	tripRoute := map[string]string{}
+	for _, t := range trips {
+		tripService[t.ID] = t.ServiceID
+		tripRoute[t.ID] = t.RouteID
+	}
+
+	active, err := activeServices(calendars, calDates, opts.Date)
+	if err != nil {
+		return nil, st, err
+	}
+
+	touch := map[string]bool{}
+	if err := ds.ForEachStopTime(func(s gtfs.StopTime) {
+		if stopInBBox[s.StopID] {
+			touch[s.TripID] = true
+		}
+	}); err != nil {
+		return nil, st, err
+	}
+	st.TripsTouching = len(touch)
+
+	wanted := map[string]bool{}
+	for tid := range touch {
+		if active[tripService[tid]] {
+			wanted[tid] = true
+		}
+	}
+	st.TripsActive = len(wanted)
+
+	tripTimes := map[string][]gtfs.StopTime{}
+	if err := ds.ForEachStopTime(func(s gtfs.StopTime) {
+		if wanted[s.TripID] {
+			tripTimes[s.TripID] = append(tripTimes[s.TripID], s)
+		}
+	}); err != nil {
+		return nil, st, err
+	}
+
+	rt := routing.New(g, float64(opts.MaxSnap))
+	trajs := make([]Trajectory, 0, len(tripTimes))
+	ids := make([]string, 0, len(tripTimes))
+	for id := range tripTimes {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+
+	for _, tid := range ids {
+		all := tripTimes[tid]
+		sort.Slice(all, func(i, j int) bool { return all[i].Sequence < all[j].Sequence })
+		var ts []gtfs.StopTime
+		for _, s := range all {
+			if stopInBBox[s.StopID] {
+				ts = append(ts, s)
+			}
+		}
+		if len(ts) < 2 {
+			st.NoSegment++
+			continue
+		}
+		tr := Trajectory{TripID: tid, Route: routeName[tripRoute[tid]]}
+		okAll := true
+		var geom []geo.Point
+		var gdist []float64
+		D := make([]float64, len(ts))
+		for i, s := range ts {
+			arr, _ := ParseHMS(s.Arrival)
+			dep, _ := ParseHMS(s.Departure)
+			tr.Times = append(tr.Times, StopTime{StopID: s.StopID, Arr: arr, Dep: dep})
+			stp := stopByID[s.StopID]
+			if stp.Lat == 0 {
+				okAll = false
+				break
+			}
+			node, ok := rt.Snap(geo.Point{Lat: stp.Lat, Lon: stp.Lon})
+			if !ok {
+				okAll = false
+				break
+			}
+			if i == 0 {
+				geom = append(geom, geo.Point{Lat: stp.Lat, Lon: stp.Lon})
+				gdist = append(gdist, 0)
+				continue
+			}
+			prev := stopByID[ts[i-1].StopID]
+			pnode, _ := rt.Snap(geo.Point{Lat: prev.Lat, Lon: prev.Lon})
+			leg, ok := rt.Leg(pnode, node)
+			if !ok {
+				okAll = false
+				break
+			}
+			D[i] = D[i-1] + leg.Meters
+			for k, nid := range leg.Path {
+				if k == 0 {
+					continue
+				}
+				c := g.Coords[nid]
+				d := gdist[len(gdist)-1] + geo.Haversine(geom[len(geom)-1], c)
+				geom = append(geom, c)
+				gdist = append(gdist, d)
+			}
+		}
+		if !okAll || len(tr.Times) != len(ts) {
+			st.Skipped++
+			continue
+		}
+		tr.D = D
+		tr.Geom = geom
+		tr.GDist = gdist
+		tr.KM = D[len(D)-1] / 1000
+		tr.FirstDep = tr.Times[0].Dep
+		tr.LastArr = tr.Times[len(tr.Times)-1].Arr
+		trajs = append(trajs, tr)
+	}
+	st.Routed = len(trajs)
+	return trajs, st, nil
+}
+
 // Bin is a histogram bucket of concurrent trains.
 type Bin struct {
 	Time  string `json:"time"`
@@ -94,267 +362,59 @@ type Report struct {
 	Snapshot Snapshot `json:"snapshot"`
 }
 
-type stopTime struct {
-	stopID string
-	arr    int
-	dep    int
-}
-
-type traj struct {
-	tripID   string
-	route    string
-	times    []stopTime
-	D        []float64 // cumulative metres at each stop
-	geom     []geo.Point
-	gdist    []float64
-	km       float64
-	firstDep int
-	lastArr  int
-}
-
-func (tr *traj) cumAt(t int) float64 {
-	n := len(tr.times)
-	if t <= tr.times[0].dep {
-		return tr.D[0]
-	}
-	if t >= tr.times[n-1].arr {
-		return tr.D[n-1]
-	}
-	for i := 0; i+1 < n; i++ {
-		if t < tr.times[i+1].arr {
-			if t <= tr.times[i].dep {
-				return tr.D[i]
-			}
-			dur := tr.times[i+1].arr - tr.times[i].dep
-			if dur <= 0 {
-				return tr.D[i+1]
-			}
-			frac := float64(t-tr.times[i].dep) / float64(dur)
-			return tr.D[i] + frac*(tr.D[i+1]-tr.D[i])
+// SnapshotAt returns the trains active at time t.
+func SnapshotAt(trajs []Trajectory, t int) Snapshot {
+	out := Snapshot{Time: FmtHM(t)}
+	for i := range trajs {
+		tr := &trajs[i]
+		if tr.Active(t) {
+			p := tr.Pos(tr.CumAt(t))
+			out.Trains = append(out.Trains, TrainPos{
+				TripID: tr.TripID, Route: tr.Route,
+				Lat: geo.Round(p.Lat, 6), Lon: geo.Round(p.Lon, 6),
+				Kmh: geo.Round(tr.SpeedAt(t), 1),
+			})
 		}
 	}
-	return tr.D[n-1]
+	out.Count = len(out.Trains)
+	return out
 }
 
-func (tr *traj) pos(d float64) geo.Point {
-	g := tr.geom
-	if d <= 0 || len(g) == 0 {
-		return g[0]
-	}
-	if d >= tr.gdist[len(tr.gdist)-1] {
-		return g[len(g)-1]
-	}
-	for j := 0; j+1 < len(tr.gdist); j++ {
-		if d <= tr.gdist[j+1] {
-			seg := tr.gdist[j+1] - tr.gdist[j]
-			if seg <= 0 {
-				return g[j]
-			}
-			f := (d - tr.gdist[j]) / seg
-			return geo.Point{
-				Lat: g[j].Lat + f*(g[j+1].Lat-g[j].Lat),
-				Lon: g[j].Lon + f*(g[j+1].Lon-g[j].Lon),
-			}
-		}
-	}
-	return g[len(g)-1]
-}
-
-func (tr *traj) speedAt(t int) float64 {
-	n := len(tr.times)
-	for i := 0; i+1 < n; i++ {
-		if t >= tr.times[i].dep && t <= tr.times[i+1].arr {
-			dur := tr.times[i+1].arr - tr.times[i].dep
-			if dur <= 0 {
-				return 0
-			}
-			return (tr.D[i+1] - tr.D[i]) / float64(dur) * 3.6
-		}
-	}
-	return 0
-}
-
-// Simulate runs the time model against the given data source.
+// Simulate runs the time model and produces a summary report.
 func Simulate(ds DataSource, opts Options) (*Report, func(timeSec int) Snapshot, error) {
-	g, err := ds.Graph()
+	trajs, st, err := Build(ds, opts)
 	if err != nil {
 		return nil, nil, err
 	}
-	stops, err := ds.Stops()
-	if err != nil {
-		return nil, nil, err
-	}
-	routes, err := ds.Routes()
-	if err != nil {
-		return nil, nil, err
-	}
-	trips, err := ds.Trips()
-	if err != nil {
-		return nil, nil, err
-	}
-	calendars, err := ds.Calendars()
-	if err != nil {
-		return nil, nil, err
-	}
-	calDates, err := ds.CalendarDates()
-	if err != nil {
-		return nil, nil, err
-	}
-
 	rep := &Report{
 		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
 		Date:        opts.Date,
 		From:        FmtHM(opts.From),
 		To:          FmtHM(opts.To),
 	}
+	rep.Load.StopsInBBox = st.StopsInBBox
+	rep.Load.TripsTouching = st.TripsTouching
+	rep.Load.TripsActive = st.TripsActive
+	rep.Load.Routed = st.Routed
+	rep.Load.NoSegment = st.NoSegment
+	rep.Load.Skipped = st.Skipped
 
-	stopByID := make(map[string]gtfs.Stop, len(stops))
-	stopInBBox := map[string]bool{}
-	for _, s := range stops {
-		stopByID[s.ID] = s
-		if s.Lat != 0 && opts.BBox.Contains(geo.Point{Lat: s.Lat, Lon: s.Lon}) {
-			stopInBBox[s.ID] = true
-		}
-	}
-	rep.Load.StopsInBBox = len(stopInBBox)
-
-	routeName := map[string]string{}
-	for _, rt := range routes {
-		n := rt.ShortName
-		if n == "" {
-			n = rt.LongName
-		}
-		routeName[rt.ID] = n
-	}
-	tripService := map[string]string{}
-	tripRoute := map[string]string{}
-	for _, t := range trips {
-		tripService[t.ID] = t.ServiceID
-		tripRoute[t.ID] = t.RouteID
-	}
-
-	active, err := activeServices(calendars, calDates, opts.Date)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	// pass 1: trips touching the bbox
-	touch := map[string]bool{}
-	if err := ds.ForEachStopTime(func(st gtfs.StopTime) {
-		if stopInBBox[st.StopID] {
-			touch[st.TripID] = true
-		}
-	}); err != nil {
-		return nil, nil, err
-	}
-	rep.Load.TripsTouching = len(touch)
-
-	wanted := map[string]bool{}
-	for tid := range touch {
-		if active[tripService[tid]] {
-			wanted[tid] = true
-		}
-	}
-	rep.Load.TripsActive = len(wanted)
-
-	// pass 2: collect stop_times for wanted trips
-	tripTimes := map[string][]gtfs.StopTime{}
-	if err := ds.ForEachStopTime(func(st gtfs.StopTime) {
-		if wanted[st.TripID] {
-			tripTimes[st.TripID] = append(tripTimes[st.TripID], st)
-		}
-	}); err != nil {
-		return nil, nil, err
-	}
-
-	rt := routing.New(g, float64(opts.MaxSnap))
-	trajs := make([]*traj, 0, len(tripTimes))
 	speeds := []float64{}
 	trainKm := 0.0
-
-	ids := make([]string, 0, len(tripTimes))
-	for id := range tripTimes {
-		ids = append(ids, id)
-	}
-	sort.Strings(ids)
-
-	for _, tid := range ids {
-		all := tripTimes[tid]
-		sort.Slice(all, func(i, j int) bool { return all[i].Sequence < all[j].Sequence })
-		var ts []gtfs.StopTime
-		for _, st := range all {
-			if stopInBBox[st.StopID] {
-				ts = append(ts, st)
-			}
+	for i := range trajs {
+		tr := &trajs[i]
+		if dur := tr.LastArr - tr.FirstDep; dur > 0 {
+			speeds = append(speeds, tr.KM/float64(dur)*3600)
 		}
-		if len(ts) < 2 {
-			rep.Load.NoSegment++
-			continue
-		}
-		tr := &traj{tripID: tid, route: routeName[tripRoute[tid]]}
-		okAll := true
-		var geom []geo.Point
-		var gdist []float64
-		D := make([]float64, len(ts))
-		for i, st := range ts {
-			arr, _ := ParseHMS(st.Arrival)
-			dep, _ := ParseHMS(st.Departure)
-			tr.times = append(tr.times, stopTime{stopID: st.StopID, arr: arr, dep: dep})
-			s := stopByID[st.StopID]
-			if s.Lat == 0 {
-				okAll = false
-				break
-			}
-			node, ok := rt.Snap(geo.Point{Lat: s.Lat, Lon: s.Lon})
-			if !ok {
-				okAll = false
-				break
-			}
-			if i == 0 {
-				geom = append(geom, geo.Point{Lat: s.Lat, Lon: s.Lon})
-				gdist = append(gdist, 0)
-				continue
-			}
-			prev := stopByID[ts[i-1].StopID]
-			pnode, _ := rt.Snap(geo.Point{Lat: prev.Lat, Lon: prev.Lon})
-			leg, ok := rt.Leg(pnode, node)
-			if !ok {
-				okAll = false
-				break
-			}
-			D[i] = D[i-1] + leg.Meters
-			for k, nid := range leg.Path {
-				if k == 0 {
-					continue
-				}
-				c := g.Coords[nid]
-				d := gdist[len(gdist)-1] + geo.Haversine(geom[len(geom)-1], c)
-				geom = append(geom, c)
-				gdist = append(gdist, d)
-			}
-		}
-		if !okAll || len(tr.times) != len(ts) {
-			rep.Load.Skipped++
-			continue
-		}
-		tr.D = D
-		tr.geom = geom
-		tr.gdist = gdist
-		tr.km = D[len(D)-1] / 1000
-		tr.firstDep = tr.times[0].dep
-		tr.lastArr = tr.times[len(tr.times)-1].arr
-		trajs = append(trajs, tr)
-		if dur := tr.lastArr - tr.firstDep; dur > 0 {
-			speeds = append(speeds, tr.km/float64(dur)*3600)
+		if tr.LastArr >= opts.From && tr.FirstDep <= opts.To {
+			trainKm += tr.KM
 		}
 	}
-	rep.Load.Routed = len(trajs)
 
-	// histogram
 	for t := opts.From; t < opts.To; t += opts.BinSize {
 		count := 0
-		for _, tr := range trajs {
-			if tr.firstDep <= t && t <= tr.lastArr {
+		for i := range trajs {
+			if trajs[i].Active(t) {
 				count++
 			}
 		}
@@ -380,29 +440,10 @@ func Simulate(ds DataSource, opts Options) (*Report, func(timeSec int) Snapshot,
 		rep.Speed.P50Kmh = geo.Round(percentile(speeds, 0.50), 1)
 		rep.Speed.P90Kmh = geo.Round(percentile(speeds, 0.90), 1)
 	}
-	for _, tr := range trajs {
-		if tr.lastArr >= opts.From && tr.firstDep <= opts.To {
-			trainKm += tr.km
-		}
-	}
 	rep.Distance.TrainKm = geo.Round(trainKm, 1)
 
-	snap := func(timeSec int) Snapshot {
-		out := Snapshot{Time: FmtHM(timeSec)}
-		for _, tr := range trajs {
-			if tr.firstDep <= timeSec && timeSec <= tr.lastArr {
-				p := tr.pos(tr.cumAt(timeSec))
-				out.Trains = append(out.Trains, TrainPos{
-					TripID: tr.tripID, Route: tr.route,
-					Lat: geo.Round(p.Lat, 6), Lon: geo.Round(p.Lon, 6),
-					Kmh: geo.Round(tr.speedAt(timeSec), 1),
-				})
-			}
-		}
-		out.Count = len(out.Trains)
-		return out
-	}
-
+	snap := func(t int) Snapshot { return SnapshotAt(trajs, t) }
+	rep.Snapshot = snap(opts.From)
 	return rep, snap, nil
 }
 

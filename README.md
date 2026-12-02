@@ -22,6 +22,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | [`docs/routing.md`](docs/routing.md) | Machbarkeitsnachweis: GTFS-Fahrten auf dem OSM-Gleisgraph routen |
 | [`docs/zeitmodell.md`](docs/zeitmodell.md) | Machbarkeitsnachweis: Züge nach Fahrplan bewegen (Simulationszeit) |
 | [`docs/persistenz.md`](docs/persistenz.md) | Persistenz in SQLite: Schema, Import, Simulation aus der Datenbank |
+| [`docs/engine.md`](docs/engine.md) | Engine: dauerhafter Tick-Loop, Simulationsuhr, Snapshots/Events |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/entscheidungen.md`](docs/entscheidungen.md) | Logbuch der getroffenen Grundsatzentscheidungen |
@@ -43,13 +44,15 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 │   ├── route/           # PoC: GTFS-Fahrten auf dem OSM-Graph routen
 │   ├── sim/             # PoC: Zeitmodell (Datei-basiert)
 │   ├── dbimport/        # Import OSM + GTFS -> SQLite
-│   └── simdb/           # Zeitmodell aus der SQLite-Datenbank
+│   ├── simdb/           # Zeitmodell aus der SQLite-Datenbank
+│   └── engine/          # Dauerhafter Betrieb (Tick-Loop, Snapshots)
 ├── internal/
 │   ├── geo/             # Geo-Helfer (Distanz, BBox)
 │   ├── gtfs/            # GTFS-Parser (Dateien lesen)
 │   ├── osmrail/         # OSM-Gleisgraph + Kürzeste-Wege-Suche
 │   ├── route/           # Snapping + Leg-Cache (Routing-Helfer)
-│   ├── sim/             # Zeitmodell (DataSource-Schnittstelle)
+│   ├── sim/             # Zeitmodell (DataSource, Trajektorien)
+│   ├── engine/          # Tick-Loop, Snapshots/Subscribe
 │   ├── store/           # SQLite-Persistenz (Schema, Import, Lesen)
 │   └── report/          # JSON/GeoJSON-Ausgabe + Konsolenzusammenfassung
 ├── data/
@@ -66,6 +69,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
     ├── routing.md       # Machbarkeitsnachweis Routing auf dem OSM-Graph
     ├── zeitmodell.md    # Machbarkeitsnachweis Zeitmodell (Fahrplan)
     ├── persistenz.md    # Persistenz in SQLite
+    ├── engine.md        # Engine (dauerhafter Betrieb)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
@@ -74,7 +78,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 
 ## Stand
 
-Fünf Machbarkeitsnachweise sind umgesetzt:
+Sechs Machbarkeitsnachweise sind umgesetzt:
 
 1. **OSM-Import** ([`cmd/import`](cmd/import/main.go)): Darmstadt-Extrakt →
    routbarer Graph. Ergebnis: 1.501 Gleis-Ways / 461,8 km, 848 Weichen,
@@ -95,6 +99,9 @@ Fünf Machbarkeitsnachweise sind umgesetzt:
    [`cmd/simdb`](cmd/simdb/main.go), [`internal/store`](internal/store/store.go)):
    Daten in **SQLite**, Simulation **aus der Datenbank**. Ergebnis identisch zu
    `cmd/sim` ([`docs/persistenz.md`](docs/persistenz.md)).
+6. **Engine** ([`cmd/engine`](cmd/engine/main.go), [`internal/engine`](internal/engine/engine.go)):
+   **dauerhafter Tick-Loop** aus der DB; Züge laufen ohne Spieler, Snapshots per
+   Subscribe, Sim-Uhr persistierbar ([`docs/engine.md`](docs/engine.md)).
 
 ## Mitwirken / Dokumentieren
 

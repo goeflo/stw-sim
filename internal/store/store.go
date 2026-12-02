@@ -100,7 +100,8 @@ func (db *DB) Meta(key string) (string, error) {
 	return v, err
 }
 
-func (db *DB) setMeta(key, value string) error {
+// SetMeta writes a metadata value.
+func (db *DB) SetMeta(key, value string) error {
 	_, err := db.Exec(`INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, key, value)
 	return err
 }
@@ -176,9 +177,9 @@ func (db *DB) Import(opts ImportOptions) error {
 	if err := db.importGTFS(opts.GTFSZip, opts.BBox, opts.Full); err != nil {
 		return fmt.Errorf("gtfs: %w", err)
 	}
-	_ = db.setMeta("imported_at_unix", strconv.FormatInt(time.Now().Unix(), 10))
-	_ = db.setMeta("pbf", opts.PBF)
-	_ = db.setMeta("gtfs_zip", opts.GTFSZip)
+	_ = db.SetMeta("imported_at_unix", strconv.FormatInt(time.Now().Unix(), 10))
+	_ = db.SetMeta("pbf", opts.PBF)
+	_ = db.SetMeta("gtfs_zip", opts.GTFSZip)
 	return nil
 }
 

@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-12-02T20:51:06Z",
+  "date": "2026-12-02",
+  "sim_start": "07:10",
+  "sim_end": "07:22",
+  "speed_factor": 120,
+  "tick_ms": 100,
+  "ticks": 60,
+  "routed_trains": 310,
+  "peak_active": 7,
+  "load": {
+    "StopsInBBox": 31,
+    "TripsTouching": 1341,
+    "TripsActive": 350,
+    "Routed": 310,
+    "NoSegment": 40,
+    "Skipped": 0
+  },
+  "final_snapshot": {
+    "time": "07:22",
+    "count": 7,
+    "trains": [
+      {
+        "trip_id": "14lv6",
+        "route": "RB75",
+        "lat": 49.892153,
+        "lon": 8.654316,
+        "kmh": 0
+      },
+      {
+        "trip_id": "16ci0",
+        "route": "RB68",
+        "lat": 49.872378,
+        "lon": 8.629508,
+        "kmh": 39.3
+      },
+      {
+        "trip_id": "1929r",
+        "route": "RB81",
+        "lat": 49.850537,
+        "lon": 8.691242,
+        "kmh": 72.1
+      },
+      {
+        "trip_id": "6wuo",
+        "route": "RB66",
+        "lat": 49.845067,
+        "lon": 8.638852,
+        "kmh": 71.5
+      },
+      {
+        "trip_id": "ptvo",
+        "route": "S6",
+        "lat": 49.913222,
+        "lon": 8.645477,
+        "kmh": 76.8
+      },
+      {
+        "trip_id": "soja",
+        "route": "RB61",
+        "lat": 49.886428,
+        "lon": 8.627125,
+        "kmh": 47.2
+      },
+      {
+        "trip_id": "ywml",
+        "route": "RB75",
+        "lat": 49.872483,
+        "lon": 8.629493,
+        "kmh": 0
+      }
+    ]
+  }
+}

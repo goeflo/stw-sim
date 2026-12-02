@@ -49,6 +49,9 @@ Go-Backend, SQLite als Datenbank, Frontend im Browser.
 
 - **Tick-Loop** mit konfigurierbarer Frequenz (z. B. 1 s), treibt alle
   zeitabhängigen Vorgänge (Zugbewegung, Fahrstraßenauflösung, Übergaben).
+- Erste Umsetzung: [`internal/engine`](../internal/engine/engine.go)
+  (Tick-Loop, Simulationsuhr, Snapshots/Subscribe) – Details in
+  [engine.md](engine.md).
 - **Automatikbetrieb**: Für jedes nicht besetzte Stellwerk entscheidet die
   Engine, wie Züge durchgeleitet werden (Dispatcher/Autopilot).
 - **Zeitmodell**: Simulationszeit getrennt von Echtzeit; Beschleunigung

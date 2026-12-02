@@ -25,6 +25,7 @@ hier dokumentiert wird.
     ├── routing.md       # Machbarkeitsnachweis Routing auf dem OSM-Graph
     ├── zeitmodell.md    # Machbarkeitsnachweis Zeitmodell (Fahrplan)
     ├── persistenz.md    # Persistenz in SQLite
+    ├── engine.md        # Engine (dauerhafter Betrieb)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     ├── entscheidungen.md    # Logbuch der Grundsatzentscheidungen
