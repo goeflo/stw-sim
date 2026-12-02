@@ -4,8 +4,9 @@ Diese Seite beschreibt den geplanten Login- und Kontomechanismus: Benutzername
 und Passwort, ein **dritter Faktor** sowie die **E-Mail-Verifizierung** des
 Accounts. Gilt für **Portal und Game-Client**.
 
-> Status: Entwurf (Stand 2026-12-02). Der konkrete dritte Faktor ist noch
-> offen – siehe [Offene Entscheidungen](#offene-entscheidungen).
+> Status: Entwurf (Stand 2026-12-02). Der dritte Faktor ist als **TOTP**
+> festgelegt; weitere Punkte sind unter
+> [Offene Entscheidungen](#offene-entscheidungen) gesammelt.
 
 ## Anforderungen
 
@@ -26,10 +27,10 @@ Accounts. Gilt für **Portal und Game-Client**.
 | Besitz | etwas, das man **hat** | TOTP-App, Hardware-Token, Smartphone |
 | Biometrie | etwas, das man **ist** | Fingerabdruck, Gesicht |
 
-Der gewünschte **„dritte Faktor“** ist noch zu präzisieren: Je nach Zählung
-(Benutzername/Passwort als zwei Dinge vs. Passwort als ein Faktor) kann damit
-ein zweiter „echter“ Faktor (Besitz) oder ein zusätzlicher dritter Faktor
-gemeint sein. Siehe [Offene Entscheidungen](#offene-entscheidungen).
+Der gewünschte **„dritte Faktor“** ist ein zusätzlicher **Besitz-Faktor** aus
+der Kategorie „etwas, das man hat“: Benutzername + Passwort (Wissen) werden um
+**TOTP** (Authenticator-App) ergänzt. Siehe
+[Dritter Faktor: TOTP](#dritter-faktor-totp-entschieden).
 
 ## Passwörter
 
@@ -51,20 +52,31 @@ gemeint sein. Siehe [Offene Entscheidungen](#offene-entscheidungen).
 - Der Account ist erst nach Bestätigung nutzbar (oder nur eingeschränkt).
 - **Erneut senden** möglich, mit Rate-Limit.
 
-## Dritter Faktor (offen)
+## Dritter Faktor: TOTP (entschieden)
 
-Mögliche Umsetzungen:
+Als dritter Faktor wird **TOTP** (Time-based One-Time Password, RFC 6238) mit
+einer Authenticator-App eingesetzt.
+
+- **Einrichtung (Enrollment)**: Das Backend erzeugt ein TOTP-Secret und zeigt
+  es als **QR-Code** (`otpauth://`-URI) sowie als manuellen Schlüssel an. Der
+  Nutzer bestätigt die Einrichtung mit einem gültigen Code.
+- **Secret-Speicherung**: Das TOTP-Secret wird **verschlüsselt** abgelegt
+  (nicht im Klartext), z. B. mit einem Schlüssel aus der Konfiguration.
+- **Prüfung**: Zeitfenster mit Toleranz (üblich ±1 Intervall à 30 s) gegen
+  Clock-Skew; bereits verwendete Codes nicht erneut akzeptieren (Replay-Schutz).
+- **Recovery-/Backup-Codes**: einmalig verwendbare Codes für den Verlustfall.
+- **Rate-Limiting** auf der TOTP-Prüfung.
+- Optional später ergänzbar: **WebAuthn/FIDO2** als stärkerer,
+  phishing-resistenter Faktor.
+
+Zur Nachvollziehbarkeit die verworfenen Alternativen:
 
 | Verfahren | Kategorie | Bewertung |
 | --- | --- | --- |
-| **TOTP** (Authenticator-App) | Besitz | Standard, einfach, offline, gut geeignet |
-| **WebAuthn / FIDO2** (Passkey/Hardware) | Besitz | Sehr sicher, phishing-resistent, etwas mehr Aufwand |
-| **E-Mail-OTP** | Besitz | Einfach, aber schwach (E-Mail-Konto = Angriffsziel) |
-| **SMS-OTP** | Besitz | Bekannt, teuer, unsicherer (SIM-Swap) |
-
-Empfehlung: **WebAuthn/FIDO2** (wenn Aufwand vertretbar) oder **TOTP**.
-**Recovery-/Backup-Codes** sollten vorgesehen werden, damit Nutzer bei Verlust
-des Faktors nicht ausgesperrt sind.
+| **TOTP** (gewählt) | Besitz | Standard, offline, geringer Aufwand |
+| WebAuthn / FIDO2 | Besitz | Stärker/phishing-resistent, aber mehr Aufwand |
+| E-Mail-OTP | Besitz | Einfach, aber schwach (E-Mail = Angriffsziel) |
+| SMS-OTP | Besitz | Teuer, unsicherer (SIM-Swap) |
 
 ## Sessions & Token
 
@@ -87,7 +99,7 @@ des Faktors nicht ausgesperrt sind.
 
 ## Offene Entscheidungen
 
-- [ ] **Konkreter dritter Faktor**: TOTP, WebAuthn oder andere?
+- [x] **Konkreter dritter Faktor**: **TOTP** (entschieden).
 - [ ] Ist der dritte Faktor **verpflichtend** oder optional?
 - [ ] **Recovery-/Backup-Codes** vorsehen?
 - [ ] Umgang mit vergessenem Passwort (Reset-Flow per E-Mail).

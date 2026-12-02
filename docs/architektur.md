@@ -196,7 +196,7 @@ Rahmenbedingungen:
 Details siehe [authentifizierung.md](authentifizierung.md). Kurz:
 
 - Login mit **Benutzername + Passwort** (Passwort sicher gehasht).
-- Zusätzlich ein **dritter Faktor** (Auswahl noch offen).
+- Zusätzlich ein **dritter Faktor: TOTP** (Authenticator-App).
 - **E-Mail-Verifizierung** des Accounts (Double-Opt-in).
 - Session-/Token-Verwaltung für Portal und Game-Client.
 
@@ -207,7 +207,7 @@ Details siehe [authentifizierung.md](authentifizierung.md). Kurz:
 - [ ] Tick-Rate und Simulations-Zeitmodell (Echtzeit vs. beschleunigt).
 - [ ] Format/Protokoll der Zugübergabe und Definition der Kontrollbereichs-
       Grenzen.
-- [ ] Konkreter **dritter Faktor** für den Login (z. B. TOTP, WebAuthn).
+- [x] Konkreter **dritter Faktor** für den Login: **TOTP** (entschieden).
 - [ ] Authentifizierung: eigene Konten vs. Anbindung an bestehende STS-Accounts.
 - [ ] Umgang mit bestehenden STS-Datenformaten (Lizenz/Rechte prüfen!).
 - [ ] Unterstützung mehrerer Spielinstanzen.
