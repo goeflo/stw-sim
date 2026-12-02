@@ -16,6 +16,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 | --- | --- |
 | [`docs/README.md`](docs/README.md) | Einstieg und Übersicht der Dokumentation |
 | [`docs/stellwerksim.md`](docs/stellwerksim.md) | Was ist StellwerkSim? Spielmodi, Regionen, Handbuch, Quellen |
+| [`docs/datenquellen.md`](docs/datenquellen.md) | Woher kommen Topologie, Weichen, Signale und Fahrpläne (Region Deutschland)? |
 | [`docs/architektur.md`](docs/architektur.md) | Zielbild & technische Architektur (Engine, Domäne, Persistenz, Web, Serveraufteilung) |
 | [`docs/authentifizierung.md`](docs/authentifizierung.md) | Login, Passwort, dritter Faktor und E-Mail-Verifizierung |
 | [`docs/repository.md`](docs/repository.md) | Aufbau des Repos, Konventionen zum Dokumentieren, Workflow |
@@ -32,6 +33,7 @@ Die vollständige Dokumentation liegt im Verzeichnis [`docs/`](docs/):
 └── docs/                # Ausführliche Dokumentation
     ├── README.md        # Einstieg & Index der Doku
     ├── stellwerksim.md  # Fachliche Infos zu StellwerkSim
+    ├── datenquellen.md  # Datenquellen (Topologie, Signale, Fahrpläne)
     ├── architektur.md   # Zielbild & technische Architektur
     ├── authentifizierung.md # Login, Faktoren, E-Mail-Verifizierung
     └── repository.md    # Repo- und Doku-Konventionen

@@ -7,6 +7,7 @@ Willkommen in der Dokumentation zu **stw-sim** (Thema: StellwerkSim).
 | Dokument | Beschreibung |
 | --- | --- |
 | [stellwerksim.md](stellwerksim.md) | Überblick über StellwerkSim: Zweck, Spielmodi, Stellwerksauswahl, Regionen, Handbuch und Quellen |
+| [datenquellen.md](datenquellen.md) | Datenquellen für Topologie, Stellwerke, Weichen, Signale und Fahrpläne (Region Deutschland) |
 | [architektur.md](architektur.md) | Zielbild & technische Architektur: Komponenten, Engine, Persistenz, Web-Schicht, Serveraufteilung und offene Entscheidungen |
 | [authentifizierung.md](authentifizierung.md) | Login, Passwort-Hashing, dritter Faktor und E-Mail-Verifizierung des Accounts |
 | [repository.md](repository.md) | Aufbau des Repositories, Konventionen zum Dokumentieren und Git-Workflow |

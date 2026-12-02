@@ -165,6 +165,10 @@ ohne sie heute zu erzwingen.
 
 ## Datenhaltung
 
+> Woher die Rohdaten kommen (Topologie, Weichen, Signale, Fahrpläne), ist in
+> [datenquellen.md](datenquellen.md) dokumentiert – zunächst für die Region
+> **Deutschland**.
+
 | Kategorie | Beispiel | Ablage |
 | --- | --- | --- |
 | Stammdaten (statisch) | Regionen, Stellwerke, Topologie, Fahrpläne | SQLite |
